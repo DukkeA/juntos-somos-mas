@@ -47,7 +47,6 @@ export default function Home() {
                   id="home-search"
                   name="q"
                   type="search"
-                  className="bg-background"
                   placeholder="Nombre, mascota, municipio o tipo de ayuda"
                 />
                 <Button type="submit" className="sm:min-w-32">

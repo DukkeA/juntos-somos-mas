@@ -59,13 +59,10 @@ export function DateTimePicker({
           <Button
             id={id}
             type="button"
-            variant="outline"
+            variant="input"
+            size="input"
             aria-required={required}
-            className={cn(
-              'h-11 w-full justify-start bg-background px-3 font-normal',
-              !value && 'text-muted-foreground',
-              className,
-            )}
+            className={cn('w-full justify-start', !value && 'text-muted-foreground', className)}
           />
         }
       >
@@ -85,7 +82,7 @@ export function DateTimePicker({
         <div className="flex items-end gap-2 p-3">
           <Field className="min-w-0 flex-1 gap-2">
             <FieldLabel htmlFor={`${id}-time`}>Hora</FieldLabel>
-            <InputGroup className="h-11 rounded-lg bg-input/65">
+            <InputGroup className="h-11 rounded-lg">
               <InputGroupInput
                 id={`${id}-time`}
                 type="time"

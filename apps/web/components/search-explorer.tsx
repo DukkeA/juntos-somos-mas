@@ -66,7 +66,6 @@ function FilterFields({
           value={draft.q}
           onChange={(event) => update('q')(event.target.value)}
           placeholder="Ej. Laura, perro café..."
-          className="bg-background"
         />
       </Field>
       <Field>

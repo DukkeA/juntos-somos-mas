@@ -18,6 +18,7 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
+        input: 'border-transparent bg-input/65 font-normal hover:bg-input/80',
       },
       size: {
         default:
@@ -29,6 +30,7 @@ const buttonVariants = cva(
         'icon-xs': "size-11 [&_svg:not([class*='size-'])]:size-3.5",
         'icon-sm': 'size-11',
         'icon-lg': 'size-12',
+        input: 'h-11 gap-2 px-3',
       },
     },
     defaultVariants: {

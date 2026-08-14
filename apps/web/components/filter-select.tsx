@@ -25,7 +25,7 @@ export function FilterSelect({
   const selectedLabel = options.find((option) => option.value === value)?.label;
   return (
     <Select value={value || null} onValueChange={(next) => onChange(next ?? '')}>
-      <SelectTrigger id={id} className="w-full bg-background">
+      <SelectTrigger id={id} className="w-full">
         <SelectValue placeholder={label}>{selectedLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent>
