@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Loader2, Megaphone, Send, Trash2 } from 'lucide-react';
+import { Archive, Megaphone, Send } from 'lucide-react';
 import {
   createAnnouncementSchema,
   type AnnouncementSummary,
@@ -10,11 +10,14 @@ import {
 } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { DateTimePicker } from '@/components/date-time-picker';
+import { DeleteConfirmation } from '@/components/delete-confirmation';
 import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 import { SensitiveImage } from '@/components/sensitive-image';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import {
   Field,
   FieldDescription,
@@ -26,6 +29,7 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
@@ -128,17 +132,19 @@ export function AnnouncementsManager() {
 
   if (announcements.isError) {
     return (
-      <div className="rounded-2xl border border-dashed p-8">
-        <p className="font-bold">No tienes acceso al panel editorial.</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Solo moderadores y administradores pueden gestionar anuncios.
-        </p>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>No tienes acceso al panel editorial</EmptyTitle>
+          <EmptyDescription>
+            Solo moderadores y administradores pueden gestionar anuncios.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div className="space-y-10">
+    <div className="flex flex-col gap-10">
       <form onSubmit={submit} className="rounded-2xl border bg-card p-5 sm:p-7">
         <FieldSet>
           <FieldLegend>Crear anuncio</FieldLegend>
@@ -237,12 +243,16 @@ export function AnnouncementsManager() {
           </FieldError>
         )}
         {message && (
-          <p role="status" className="mt-5 rounded-xl bg-muted p-3 text-sm">
-            {message}
-          </p>
+          <Alert role="status" className="mt-5">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
         )}
         <Button type="submit" className="mt-6" disabled={create.isPending}>
-          {create.isPending ? <Loader2 className="animate-spin" /> : <Megaphone />}
+          {create.isPending ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <Megaphone data-icon="inline-start" />
+          )}
           Guardar anuncio
         </Button>
       </form>
@@ -292,7 +302,7 @@ export function AnnouncementsManager() {
                         action.mutate({ id: announcement.id, nextStatus: 'PUBLISHED' })
                       }
                     >
-                      <Send /> Publicar
+                      <Send data-icon="inline-start" /> Publicar
                     </Button>
                   )}
                   {announcement.status === 'PUBLISHED' && (
@@ -310,19 +320,15 @@ export function AnnouncementsManager() {
                       variant="ghost"
                       onClick={() => action.mutate({ id: announcement.id, nextStatus: 'ARCHIVED' })}
                     >
-                      <Archive /> Archivar
+                      <Archive data-icon="inline-start" /> Archivar
                     </Button>
                   )}
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => {
-                      if (window.confirm('¿Eliminar este anuncio de forma permanente?'))
-                        action.mutate({ id: announcement.id });
-                    }}
-                  >
-                    <Trash2 /> Eliminar
-                  </Button>
+                  <DeleteConfirmation
+                    title="¿Eliminar este anuncio?"
+                    description="El anuncio y su imagen se eliminarán de forma permanente. Esta acción no se puede deshacer."
+                    pending={action.isPending}
+                    onConfirm={() => action.mutate({ id: announcement.id })}
+                  />
                 </CardFooter>
               </Card>
             ))}

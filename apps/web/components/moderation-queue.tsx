@@ -5,6 +5,14 @@ import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { Spinner } from '@/components/ui/spinner';
 
 type QueueItem = {
   id: string;
@@ -27,25 +35,37 @@ export function ModerationQueue() {
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['moderation-queue'] }),
   });
-  if (queue.isPending) return <p className="text-muted-foreground">Cargando cola...</p>;
+  if (queue.isPending)
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+        <Spinner /> Cargando cola de moderación…
+      </div>
+    );
   if (queue.isError)
     return (
-      <div className="rounded-2xl border border-dashed p-8">
-        <p className="font-bold">No tienes acceso a moderación o el servicio no está disponible.</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Los roles se validan exclusivamente en el backend.
-        </p>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>No pudimos abrir la cola de moderación</EmptyTitle>
+          <EmptyDescription>
+            Tu cuenta debe tener permisos de moderación y el servicio debe estar disponible.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   if (!queue.data.length)
     return (
-      <div className="rounded-2xl border border-dashed p-10 text-center">
-        <ShieldCheck className="mx-auto size-7 text-primary" />
-        <p className="mt-3 font-bold">La cola está al día.</p>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <ShieldCheck />
+          </EmptyMedia>
+          <EmptyTitle>La cola está al día</EmptyTitle>
+          <EmptyDescription>No hay publicaciones pendientes de revisión.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {queue.data.map((item) => (
         <Card key={item.id}>
           <CardHeader>
@@ -70,13 +90,13 @@ export function ModerationQueue() {
               variant="destructive"
               onClick={() => action.mutate({ id: item.id, action: 'HIDE' })}
             >
-              <EyeOff /> Ocultar
+              <EyeOff data-icon="inline-start" /> Ocultar
             </Button>
             <Button
               variant="outline"
               onClick={() => action.mutate({ id: item.id, action: 'RESTORE' })}
             >
-              <Eye /> Mantener visible
+              <Eye data-icon="inline-start" /> Mantener visible
             </Button>
           </CardFooter>
         </Card>

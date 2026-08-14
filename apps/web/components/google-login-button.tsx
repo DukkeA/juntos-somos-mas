@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { createClient } from '@/lib/supabase/client';
 import { safeNextPath } from '@/lib/safe-next';
 
@@ -20,14 +20,15 @@ export function GoogleLoginButton({ next = '/mis-publicaciones' }: { next?: stri
   };
   return (
     <Button size="lg" className="w-full" onClick={signIn} disabled={loading}>
-      {loading ? <Loader2 className="animate-spin" /> : <GoogleIcon />}Continuar con Google
+      {loading ? <Spinner data-icon="inline-start" /> : <GoogleIcon />}
+      Continuar con Google
     </Button>
   );
 }
 
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-4" data-icon="inline-start" aria-hidden="true">
       <path
         fill="currentColor"
         d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.4Z"

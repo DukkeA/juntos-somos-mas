@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import type { PublicationDetail } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 export function EditPublicationForm({ id }: { id: string }) {
@@ -26,11 +27,19 @@ export function EditPublicationForm({ id }: { id: string }) {
     onError: (e: Error) => setError(e.message),
   });
   if (query.isPending) return <Skeleton className="h-96 rounded-xl" />;
-  if (query.isError) return <p role="alert">No pudimos cargar la publicación.</p>;
+  if (query.isError)
+    return (
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>No pudimos cargar la publicación</EmptyTitle>
+          <EmptyDescription>Vuelve a intentarlo en unos minutos.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
   const item = query.data;
   return (
     <form
-      className="space-y-6"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -104,7 +113,8 @@ export function EditPublicationForm({ id }: { id: string }) {
       {error && <FieldError>{error}</FieldError>}
       <div className="flex gap-3">
         <Button type="submit" size="lg" disabled={mutation.isPending}>
-          {mutation.isPending && <Loader2 className="animate-spin" />}Guardar cambios
+          {mutation.isPending && <Spinner data-icon="inline-start" />}
+          Guardar cambios
         </Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           Cancelar
