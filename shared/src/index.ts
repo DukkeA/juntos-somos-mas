@@ -1,0 +1,315 @@
+import { z } from "zod";
+
+export const publicationKinds = ["CASE", "AID", "RESOURCE"] as const;
+export const publicationLifecycle = ["ACTIVE", "RESOLVED", "ARCHIVED"] as const;
+export const moderationStates = ["VISIBLE", "UNDER_REVIEW", "HIDDEN"] as const;
+export const subjectTypes = ["PERSON", "PET"] as const;
+export const caseTypes = ["MISSING", "FOUND"] as const;
+export const aidDirections = ["OFFER", "REQUEST"] as const;
+export const aidCategories = [
+  "WATER",
+  "FOOD",
+  "TRANSPORT",
+  "SHELTER",
+  "MEDICAL",
+  "SUPPLIES",
+  "VOLUNTEERING",
+  "ANIMAL_RESCUE",
+  "OTHER",
+] as const;
+export const resourceTypes = [
+  "COLLECTION_CENTER",
+  "SHELTER",
+  "COMMUNITY_KITCHEN",
+  "MEDICAL_POINT",
+  "VETERINARY_POINT",
+  "SUPPLY_DISTRIBUTION",
+  "OTHER",
+] as const;
+export const locationVisibilities = ["PUBLIC", "AUTHENTICATED"] as const;
+export const communitySignals = ["CURRENT", "OUTDATED"] as const;
+export const reportReasons = [
+  "SPAM",
+  "FRAUD",
+  "PRIVACY",
+  "HARASSMENT",
+  "DUPLICATE",
+  "OTHER",
+] as const;
+
+export const publicationKindSchema = z.enum(publicationKinds);
+export const publicationLifecycleSchema = z.enum(publicationLifecycle);
+export const moderationStateSchema = z.enum(moderationStates);
+export const subjectTypeSchema = z.enum(subjectTypes);
+export const caseTypeSchema = z.enum(caseTypes);
+export const aidDirectionSchema = z.enum(aidDirections);
+export const aidCategorySchema = z.enum(aidCategories);
+export const resourceTypeSchema = z.enum(resourceTypes);
+export const locationVisibilitySchema = z.enum(locationVisibilities);
+export const communitySignalSchema = z.enum(communitySignals);
+export const reportReasonSchema = z.enum(reportReasons);
+
+const optionalShortText = z.string().trim().max(160).optional().or(z.literal(""));
+const optionalLongText = z.string().trim().max(1000).optional().or(z.literal(""));
+
+export const googleMapsUrlSchema = z
+  .url("Ingresa un enlace válido")
+  .refine((value) => {
+    const host = new URL(value).hostname.toLowerCase();
+    return (
+      host === "maps.google.com" ||
+      host === "maps.app.goo.gl" ||
+      host === "goo.gl" ||
+      host === "www.google.com" ||
+      host.endsWith(".google.com")
+    );
+  }, "El enlace debe ser de Google Maps")
+  .optional()
+  .or(z.literal(""));
+
+export const locationInputSchema = z.object({
+  departmentCode: z.string().trim().min(1, "Selecciona un departamento").max(4),
+  departmentName: z.string().trim().min(2).max(80),
+  municipalityCode: z.string().trim().min(1, "Selecciona un municipio").max(8),
+  municipalityName: z.string().trim().min(2).max(100),
+  neighborhood: optionalShortText,
+  address: optionalShortText,
+  directions: z.string().trim().max(400).optional().or(z.literal("")),
+  googleMapsUrl: googleMapsUrlSchema,
+  visibility: locationVisibilitySchema.default("PUBLIC"),
+});
+
+const basePublicationInputSchema = z.object({
+  title: z.string().trim().min(5, "Escribe un título más descriptivo").max(120),
+  summary: z.string().trim().min(10, "Agrega un poco más de contexto").max(1000),
+  location: locationInputSchema,
+  contactName: z.string().trim().min(2).max(100),
+  contactPhone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9][0-9\s()-]{6,19}$/, "Ingresa un teléfono válido"),
+  contactAllowsWhatsapp: z.boolean().default(true),
+  contactConsent: z.literal(true, {
+    error: "Debes autorizar el uso de los datos de contacto",
+  }),
+});
+
+export const createCasePublicationSchema = basePublicationInputSchema.extend({
+  kind: z.literal("CASE"),
+  case: z.object({
+    subjectType: subjectTypeSchema,
+    caseType: caseTypeSchema,
+    displayName: z.string().trim().min(2).max(120),
+    approximateAge: z.number().int().min(0).max(120).optional(),
+    description: z.string().trim().min(10).max(1500),
+    distinguishingFeatures: optionalLongText,
+    clothing: optionalLongText,
+    species: optionalShortText,
+    breed: optionalShortText,
+    color: optionalShortText,
+    occurredAt: z.iso.datetime(),
+    publicationConsent: z.literal(true, {
+      error: "Confirma que puedes publicar esta información",
+    }),
+  }),
+});
+
+export const createAidPublicationSchema = basePublicationInputSchema.extend({
+  kind: z.literal("AID"),
+  aid: z.object({
+    direction: aidDirectionSchema,
+    category: aidCategorySchema,
+    availability: z.string().trim().min(3).max(500),
+    expiresAt: z.iso.datetime(),
+  }),
+});
+
+export const createResourcePublicationSchema = basePublicationInputSchema.extend({
+  kind: z.literal("RESOURCE"),
+  resource: z.object({
+    resourceType: resourceTypeSchema,
+    openingHours: z.string().trim().min(3).max(500),
+    requirements: optionalLongText,
+    sourceType: z.enum(["COMMUNITY", "OFFICIAL"]).default("COMMUNITY"),
+    sourceUrl: z.url().optional().or(z.literal("")),
+  }),
+});
+
+export const createPublicationSchema = z.discriminatedUnion("kind", [
+  createCasePublicationSchema,
+  createAidPublicationSchema,
+  createResourcePublicationSchema,
+]);
+
+export const updatePublicationSchema = z.object({
+  title: z.string().trim().min(5).max(120).optional(),
+  summary: z.string().trim().min(10).max(1000).optional(),
+  location: locationInputSchema.partial().optional(),
+  contactName: z.string().trim().min(2).max(100).optional(),
+  contactPhone: z.string().trim().max(24).optional(),
+  contactAllowsWhatsapp: z.boolean().optional(),
+});
+
+export const publicationFiltersSchema = z.object({
+  q: z.string().trim().max(120).optional(),
+  kind: publicationKindSchema.optional(),
+  subjectType: subjectTypeSchema.optional(),
+  caseType: caseTypeSchema.optional(),
+  aidDirection: aidDirectionSchema.optional(),
+  aidCategory: aidCategorySchema.optional(),
+  resourceType: resourceTypeSchema.optional(),
+  departmentCode: z.string().max(4).optional(),
+  municipalityCode: z.string().max(8).optional(),
+  lifecycle: publicationLifecycleSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const communityNoteInputSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(2)
+    .max(500)
+    .refine(
+      (value) => !/https?:\/\/|www\.|\S+@\S+|(?:\+?57\s?)?\d[\d\s()-]{6,}/i.test(value),
+      "No publiques enlaces, correos o teléfonos en las notas",
+    ),
+});
+
+export const communitySignalInputSchema = z.object({
+  value: communitySignalSchema,
+});
+
+export const abuseReportInputSchema = z.object({
+  reason: reportReasonSchema,
+  details: z.string().trim().max(500).optional().or(z.literal("")),
+});
+
+export type CreatePublicationInput = z.infer<typeof createPublicationSchema>;
+export type UpdatePublicationInput = z.infer<typeof updatePublicationSchema>;
+export type PublicationFilters = z.infer<typeof publicationFiltersSchema>;
+export type LocationInput = z.infer<typeof locationInputSchema>;
+export type CommunitySignalInput = z.infer<typeof communitySignalInputSchema>;
+export type CommunityNoteInput = z.infer<typeof communityNoteInputSchema>;
+export type AbuseReportInput = z.infer<typeof abuseReportInputSchema>;
+
+export interface ApiError {
+  code: string;
+  message: string;
+  fieldErrors?: Record<string, string[]>;
+  requestId: string;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PublicationSummary {
+  id: string;
+  kind: (typeof publicationKinds)[number];
+  lifecycle: (typeof publicationLifecycle)[number];
+  moderationState: (typeof moderationStates)[number];
+  title: string;
+  summary: string;
+  departmentCode: string;
+  departmentName: string;
+  municipalityCode: string;
+  municipalityName: string;
+  neighborhood?: string | null;
+  address?: string | null;
+  googleMapsUrl?: string | null;
+  locationVisibility: (typeof locationVisibilities)[number];
+  updatedAt: string;
+  lastActivityAt: string;
+  possibleOutdated: boolean;
+  signalCounts: { current: number; outdated: number };
+  case?: {
+    subjectType: (typeof subjectTypes)[number];
+    caseType: (typeof caseTypes)[number];
+    displayName: string;
+    approximateAge?: number | null;
+    description: string;
+    occurredAt: string;
+  } | null;
+  aid?: {
+    direction: (typeof aidDirections)[number];
+    category: (typeof aidCategories)[number];
+    availability: string;
+    expiresAt: string;
+  } | null;
+  resource?: {
+    resourceType: (typeof resourceTypes)[number];
+    openingHours: string;
+    requirements?: string | null;
+    sourceType: "COMMUNITY" | "OFFICIAL";
+    sourceUrl?: string | null;
+    lastConfirmedAt: string;
+  } | null;
+}
+
+export interface PublicationDetail extends PublicationSummary {
+  authorAlias: string;
+  createdAt: string;
+  hasProtectedContact: boolean;
+  media: Array<{
+    id: string;
+    url: string;
+    altText: string;
+    position: number;
+  }>;
+}
+
+export const colombiaDepartments = [
+  { code: "05", name: "Antioquia" },
+  { code: "08", name: "Atlántico" },
+  { code: "11", name: "Bogotá, D.C." },
+  { code: "13", name: "Bolívar" },
+  { code: "15", name: "Boyacá" },
+  { code: "17", name: "Caldas" },
+  { code: "18", name: "Caquetá" },
+  { code: "19", name: "Cauca" },
+  { code: "20", name: "Cesar" },
+  { code: "23", name: "Córdoba" },
+  { code: "25", name: "Cundinamarca" },
+  { code: "27", name: "Chocó" },
+  { code: "41", name: "Huila" },
+  { code: "44", name: "La Guajira" },
+  { code: "47", name: "Magdalena" },
+  { code: "50", name: "Meta" },
+  { code: "52", name: "Nariño" },
+  { code: "54", name: "Norte de Santander" },
+  { code: "63", name: "Quindío" },
+  { code: "66", name: "Risaralda" },
+  { code: "68", name: "Santander" },
+  { code: "70", name: "Sucre" },
+  { code: "73", name: "Tolima" },
+  { code: "76", name: "Valle del Cauca" },
+  { code: "81", name: "Arauca" },
+  { code: "85", name: "Casanare" },
+  { code: "86", name: "Putumayo" },
+  { code: "88", name: "Archipiélago de San Andrés, Providencia y Santa Catalina" },
+  { code: "91", name: "Amazonas" },
+  { code: "94", name: "Guainía" },
+  { code: "95", name: "Guaviare" },
+  { code: "97", name: "Vaupés" },
+  { code: "99", name: "Vichada" },
+] as const;
+
+export function buildGoogleMapsSearchUrl(location: LocationInput): string {
+  if (location.googleMapsUrl) return location.googleMapsUrl;
+  const query = [
+    location.address,
+    location.neighborhood,
+    location.municipalityName,
+    location.departmentName,
+    "Colombia",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
