@@ -10,9 +10,10 @@ export class StorageService {
   constructor(config: ConfigService) {
     const url = config.get<string>('SUPABASE_URL');
     const key = config.get<string>('SUPABASE_SECRET_KEY');
-    this.client = url && key
-      ? createClient(url, key, { auth: { persistSession: false } })
-      : null;
+    this.client =
+      url && key
+        ? createClient(url, key, { auth: { persistSession: false } })
+        : null;
   }
 
   isConfigured() {
@@ -20,13 +21,18 @@ export class StorageService {
   }
 
   async upload(path: string, file: Express.Multer.File) {
-    if (!this.client) throw new ServiceUnavailableException('Storage no está configurado.');
-    const { error } = await this.client.storage.from(this.bucket).upload(path, file.buffer, {
-      contentType: file.mimetype,
-      upsert: false,
-    });
+    if (!this.client)
+      throw new ServiceUnavailableException('Storage no está configurado.');
+    const { error } = await this.client.storage
+      .from(this.bucket)
+      .upload(path, file.buffer, {
+        contentType: file.mimetype,
+        upsert: false,
+      });
     if (error) {
-      throw new ServiceUnavailableException(`No fue posible guardar la imagen: ${error.message}`);
+      throw new ServiceUnavailableException(
+        `No fue posible guardar la imagen: ${error.message}`,
+      );
     }
   }
 
@@ -37,7 +43,9 @@ export class StorageService {
 
   async signedUrl(path: string): Promise<string | null> {
     if (!this.client) return null;
-    const { data, error } = await this.client.storage.from(this.bucket).createSignedUrl(path, 3600);
+    const { data, error } = await this.client.storage
+      .from(this.bucket)
+      .createSignedUrl(path, 3600);
     return error ? null : data.signedUrl;
   }
 }

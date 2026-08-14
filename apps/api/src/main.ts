@@ -32,11 +32,17 @@ async function bootstrap() {
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('Juntos Somos Más API')
-      .setDescription('API comunitaria para casos, ayudas y lugares de atención')
+      .setDescription(
+        'API comunitaria para casos, ayudas y lugares de atención',
+      )
       .setVersion('1.0')
       .addBearerAuth()
       .build();
-    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
+    SwaggerModule.setup(
+      'api/docs',
+      app,
+      SwaggerModule.createDocument(app, config),
+    );
   }
 
   await app.listen(process.env.PORT ?? 3001);

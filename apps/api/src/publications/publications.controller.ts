@@ -42,7 +42,8 @@ export class PublicationsController {
   @Public()
   @Get()
   list(
-    @Query(new ZodValidationPipe(publicationFiltersSchema)) filters: PublicationFilters,
+    @Query(new ZodValidationPipe(publicationFiltersSchema))
+    filters: PublicationFilters,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.list(filters, Boolean(request.user));
@@ -66,7 +67,8 @@ export class PublicationsController {
   @ApiBearerAuth()
   @Post()
   create(
-    @Body(new ZodValidationPipe(createPublicationSchema)) input: CreatePublicationInput,
+    @Body(new ZodValidationPipe(createPublicationSchema))
+    input: CreatePublicationInput,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.create(input, request.user!);
@@ -76,7 +78,8 @@ export class PublicationsController {
   @Patch(':id')
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(updatePublicationSchema)) input: UpdatePublicationInput,
+    @Body(new ZodValidationPipe(updatePublicationSchema))
+    input: UpdatePublicationInput,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.update(id, input, request.user!);
@@ -84,25 +87,37 @@ export class PublicationsController {
 
   @ApiBearerAuth()
   @Delete(':id')
-  remove(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.publications.remove(id, request.user!);
   }
 
   @ApiBearerAuth()
   @Post(':id/resolve')
-  resolve(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+  resolve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.publications.changeLifecycle(id, 'RESOLVED', request.user!);
   }
 
   @ApiBearerAuth()
   @Post(':id/archive')
-  archive(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+  archive(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.publications.changeLifecycle(id, 'ARCHIVED', request.user!);
   }
 
   @ApiBearerAuth()
   @Get(':id/contact')
-  contact(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+  contact(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.publications.contact(id, request.user!);
   }
 
@@ -110,7 +125,8 @@ export class PublicationsController {
   @Put(':id/signal/me')
   setSignal(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(communitySignalInputSchema)) input: CommunitySignalInput,
+    @Body(new ZodValidationPipe(communitySignalInputSchema))
+    input: CommunitySignalInput,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.setSignal(id, input, request.user!);
@@ -118,7 +134,10 @@ export class PublicationsController {
 
   @ApiBearerAuth()
   @Delete(':id/signal/me')
-  removeSignal(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+  removeSignal(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.publications.removeSignal(id, request.user!);
   }
 
@@ -132,7 +151,8 @@ export class PublicationsController {
   @Post(':id/notes')
   createNote(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(communityNoteInputSchema)) input: CommunityNoteInput,
+    @Body(new ZodValidationPipe(communityNoteInputSchema))
+    input: CommunityNoteInput,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.createNote(id, input, request.user!);
@@ -152,7 +172,8 @@ export class PublicationsController {
   @Post(':id/reports')
   report(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(abuseReportInputSchema)) input: AbuseReportInput,
+    @Body(new ZodValidationPipe(abuseReportInputSchema))
+    input: AbuseReportInput,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.report(id, input, request.user!);
@@ -161,14 +182,21 @@ export class PublicationsController {
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @Post(':id/media')
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }),
+  )
   upload(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
     @Body('altText') altText: string,
     @Req() request: AuthenticatedRequest,
   ) {
-    return this.publications.uploadMedia(id, file, altText ?? '', request.user!);
+    return this.publications.uploadMedia(
+      id,
+      file,
+      altText ?? '',
+      request.user!,
+    );
   }
 
   @ApiBearerAuth()

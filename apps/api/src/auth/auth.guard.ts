@@ -41,7 +41,9 @@ export class AuthGuard implements CanActivate {
     ]);
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authorization = request.headers.authorization;
-    const value = Array.isArray(authorization) ? authorization[0] : authorization;
+    const value = Array.isArray(authorization)
+      ? authorization[0]
+      : authorization;
     const token = value?.startsWith('Bearer ') ? value.slice(7) : undefined;
 
     if (!token) {
@@ -66,7 +68,8 @@ export class AuthGuard implements CanActivate {
   }
 
   private async verify(token: string): Promise<JWTPayload> {
-    if (!this.jwksUrl || !this.issuer) throw new Error('Supabase Auth no está configurado');
+    if (!this.jwksUrl || !this.issuer)
+      throw new Error('Supabase Auth no está configurado');
     const { createRemoteJWKSet, jwtVerify } = await import('jose');
     this.jwks ??= createRemoteJWKSet(new URL(this.jwksUrl));
     const { payload } = await jwtVerify(
@@ -82,12 +85,18 @@ export class AuthGuard implements CanActivate {
     const id = payload.sub!;
     const email = typeof payload.email === 'string' ? payload.email : undefined;
     const metadata = (payload.user_metadata ?? {}) as Record<string, unknown>;
-    const rawName = String(
-      metadata.full_name ?? metadata.name ?? email?.split('@')[0] ?? 'Persona',
-    );
+    const metadataName =
+      typeof metadata.full_name === 'string'
+        ? metadata.full_name
+        : typeof metadata.name === 'string'
+          ? metadata.name
+          : undefined;
+    const rawName = metadataName ?? email?.split('@')[0] ?? 'Persona';
     const words = rawName.trim().split(/\s+/).filter(Boolean);
     const publicAlias =
-      words.length > 1 ? `${words[0]} ${words.at(-1)?.[0]}.` : words[0] || 'Persona';
+      words.length > 1
+        ? `${words[0]} ${words.at(-1)?.[0]}.`
+        : words[0] || 'Persona';
     const desiredRole: ProfileRole =
       email && this.adminEmails.has(email.toLowerCase()) ? 'ADMIN' : 'MEMBER';
     const profile = await this.prisma.db.profile.upsert({

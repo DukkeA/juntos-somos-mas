@@ -21,7 +21,9 @@ export class PrismaService implements OnModuleDestroy {
 
   get db(): PrismaClient {
     if (!this.client) {
-      throw new Error('DATABASE_URL no está configurada en apps/api/.env.local');
+      throw new Error(
+        'DATABASE_URL no está configurada en apps/api/.env.local',
+      );
     }
     return this.client;
   }

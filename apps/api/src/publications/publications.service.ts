@@ -16,10 +16,23 @@ import type {
 } from '@juntos/shared';
 import { randomUUID } from 'node:crypto';
 import type { AuthUser } from '../auth/auth-user';
+import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+type PublicationRecord = Prisma.PublicationGetPayload<{
+  include: {
+    author: { select: { publicAlias: true } };
+    caseReport: true;
+    aidPost: true;
+    resourcePlace: true;
+    contact: { select: { publicationId: true } };
+    media: true;
+    signals: true;
+  };
+}>;
 
 function normalizeSearch(value: string) {
   return value
@@ -47,8 +60,13 @@ export class PublicationsService {
     };
     if (filters.kind) where.kind = filters.kind;
     if (filters.departmentCode) where.departmentCode = filters.departmentCode;
-    if (filters.municipalityCode) where.municipalityCode = filters.municipalityCode;
-    if (filters.q) where.searchText = { contains: normalizeSearch(filters.q), mode: 'insensitive' };
+    if (filters.municipalityCode)
+      where.municipalityCode = filters.municipalityCode;
+    if (filters.q)
+      where.searchText = {
+        contains: normalizeSearch(filters.q),
+        mode: 'insensitive',
+      };
     if (filters.subjectType || filters.caseType) {
       where.caseReport = {
         is: {
@@ -65,7 +83,8 @@ export class PublicationsService {
         },
       };
     }
-    if (filters.resourceType) where.resourcePlace = { is: { resourceType: filters.resourceType } };
+    if (filters.resourceType)
+      where.resourcePlace = { is: { resourceType: filters.resourceType } };
     if (!filters.lifecycle) {
       where.AND = [
         {
@@ -90,7 +109,9 @@ export class PublicationsService {
     ]);
 
     return {
-      items: await Promise.all(records.map((record) => this.serialize(record, authenticated))),
+      items: await Promise.all(
+        records.map((record) => this.serialize(record, authenticated)),
+      ),
       page: filters.page,
       pageSize: filters.pageSize,
       total,
@@ -100,10 +121,19 @@ export class PublicationsService {
 
   async findOne(id: string, authenticated = false) {
     const record = await this.prisma.db.publication.findFirst({
-      where: { id, deletedAt: null, lifecycle: { not: 'ARCHIVED' }, moderationState: { not: 'HIDDEN' } },
+      where: {
+        id,
+        deletedAt: null,
+        lifecycle: { not: 'ARCHIVED' },
+        moderationState: { not: 'HIDDEN' },
+      },
       include: this.include(new Date(Date.now() - DAY_MS)),
     });
-    if (!record) throw new NotFoundException({ code: 'NOT_FOUND', message: 'La publicación no existe.' });
+    if (!record)
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: 'La publicación no existe.',
+      });
     return this.serialize(record, authenticated);
   }
 
@@ -116,10 +146,20 @@ export class PublicationsService {
           : input.location.visibility;
     const subtypeText =
       input.kind === 'CASE'
-        ? [input.case.displayName, input.case.description, input.case.species, input.case.breed, input.case.color]
+        ? [
+            input.case.displayName,
+            input.case.description,
+            input.case.species,
+            input.case.breed,
+            input.case.color,
+          ]
         : input.kind === 'AID'
           ? [input.aid.direction, input.aid.category, input.aid.availability]
-          : [input.resource.resourceType, input.resource.openingHours, input.resource.requirements];
+          : [
+              input.resource.resourceType,
+              input.resource.openingHours,
+              input.resource.requirements,
+            ];
     const searchText = normalizeSearch(
       [
         input.title,
@@ -164,7 +204,8 @@ export class PublicationsService {
                 create: {
                   ...input.case,
                   occurredAt: new Date(input.case.occurredAt),
-                  distinguishingFeatures: input.case.distinguishingFeatures || null,
+                  distinguishingFeatures:
+                    input.case.distinguishingFeatures || null,
                   clothing: input.case.clothing || null,
                   species: input.case.species || null,
                   breed: input.case.breed || null,
@@ -207,14 +248,30 @@ export class PublicationsService {
     const data: Record<string, unknown> = {
       ...(input.title ? { title: input.title } : {}),
       ...(input.summary ? { summary: input.summary } : {}),
-      ...(location?.departmentCode ? { departmentCode: location.departmentCode } : {}),
-      ...(location?.departmentName ? { departmentName: location.departmentName } : {}),
-      ...(location?.municipalityCode ? { municipalityCode: location.municipalityCode } : {}),
-      ...(location?.municipalityName ? { municipalityName: location.municipalityName } : {}),
-      ...(location?.neighborhood !== undefined ? { neighborhood: location.neighborhood || null } : {}),
-      ...(location?.address !== undefined ? { address: location.address || null } : {}),
-      ...(location?.directions !== undefined ? { directions: location.directions || null } : {}),
-      ...(location?.googleMapsUrl !== undefined ? { googleMapsUrl: location.googleMapsUrl || null } : {}),
+      ...(location?.departmentCode
+        ? { departmentCode: location.departmentCode }
+        : {}),
+      ...(location?.departmentName
+        ? { departmentName: location.departmentName }
+        : {}),
+      ...(location?.municipalityCode
+        ? { municipalityCode: location.municipalityCode }
+        : {}),
+      ...(location?.municipalityName
+        ? { municipalityName: location.municipalityName }
+        : {}),
+      ...(location?.neighborhood !== undefined
+        ? { neighborhood: location.neighborhood || null }
+        : {}),
+      ...(location?.address !== undefined
+        ? { address: location.address || null }
+        : {}),
+      ...(location?.directions !== undefined
+        ? { directions: location.directions || null }
+        : {}),
+      ...(location?.googleMapsUrl !== undefined
+        ? { googleMapsUrl: location.googleMapsUrl || null }
+        : {}),
       lastActivityAt: new Date(),
       searchText: normalizeSearch(
         [
@@ -228,7 +285,11 @@ export class PublicationsService {
           .join(' '),
       ),
     };
-    if (input.contactName || input.contactPhone || input.contactAllowsWhatsapp !== undefined) {
+    if (
+      input.contactName ||
+      input.contactPhone ||
+      input.contactAllowsWhatsapp !== undefined
+    ) {
       data.contact = {
         update: {
           ...(input.contactName ? { name: input.contactName } : {}),
@@ -247,7 +308,11 @@ export class PublicationsService {
     return this.serialize(record, true);
   }
 
-  async changeLifecycle(id: string, lifecycle: 'RESOLVED' | 'ARCHIVED', user: AuthUser) {
+  async changeLifecycle(
+    id: string,
+    lifecycle: 'RESOLVED' | 'ARCHIVED',
+    user: AuthUser,
+  ) {
     await this.assertOwner(id, user);
     return this.prisma.db.publication.update({
       where: { id },
@@ -262,7 +327,9 @@ export class PublicationsService {
       where: { id },
       data: { lifecycle: 'ARCHIVED', deletedAt: new Date() },
     });
-    await this.storage.remove(publication.media.map((media) => media.storagePath));
+    await this.storage.remove(
+      publication.media.map((media) => media.storagePath),
+    );
     return { id, deleted: true };
   }
 
@@ -279,26 +346,41 @@ export class PublicationsService {
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const dayAgo = new Date(Date.now() - DAY_MS);
     const [hourCount, dayCount] = await this.prisma.db.$transaction([
-      this.prisma.db.contactAccessLog.count({ where: { viewerId: user.id, createdAt: { gte: hourAgo } } }),
-      this.prisma.db.contactAccessLog.count({ where: { viewerId: user.id, createdAt: { gte: dayAgo } } }),
+      this.prisma.db.contactAccessLog.count({
+        where: { viewerId: user.id, createdAt: { gte: hourAgo } },
+      }),
+      this.prisma.db.contactAccessLog.count({
+        where: { viewerId: user.id, createdAt: { gte: dayAgo } },
+      }),
     ]);
     if (hourCount >= 20 || dayCount >= 100) {
       throw new HttpException(
         {
           code: 'CONTACT_LIMIT',
-          message: 'Alcanzaste el límite de consultas de contacto. Intenta más tarde.',
+          message:
+            'Alcanzaste el límite de consultas de contacto. Intenta más tarde.',
         },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
     const publication = await this.prisma.db.publication.findFirst({
-      where: { id, lifecycle: 'ACTIVE', deletedAt: null, moderationState: { not: 'HIDDEN' } },
+      where: {
+        id,
+        lifecycle: 'ACTIVE',
+        deletedAt: null,
+        moderationState: { not: 'HIDDEN' },
+      },
       include: { contact: true },
     });
     if (!publication?.contact) {
-      throw new NotFoundException({ code: 'CONTACT_NOT_FOUND', message: 'No hay contacto disponible.' });
+      throw new NotFoundException({
+        code: 'CONTACT_NOT_FOUND',
+        message: 'No hay contacto disponible.',
+      });
     }
-    await this.prisma.db.contactAccessLog.create({ data: { publicationId: id, viewerId: user.id } });
+    await this.prisma.db.contactAccessLog.create({
+      data: { publicationId: id, viewerId: user.id },
+    });
     return {
       name: publication.contact.name,
       phone: publication.contact.phone,
@@ -321,12 +403,17 @@ export class PublicationsService {
       create: { publicationId: id, userId: user.id, value: input.value },
       update: { value: input.value },
     });
-    await this.prisma.db.publication.update({ where: { id }, data: { lastActivityAt: new Date() } });
+    await this.prisma.db.publication.update({
+      where: { id },
+      data: { lastActivityAt: new Date() },
+    });
     return this.signalSummary(id);
   }
 
   async removeSignal(id: string, user: AuthUser) {
-    await this.prisma.db.communitySignal.deleteMany({ where: { publicationId: id, userId: user.id } });
+    await this.prisma.db.communitySignal.deleteMany({
+      where: { publicationId: id, userId: user.id },
+    });
     return this.signalSummary(id);
   }
 
@@ -351,10 +438,19 @@ export class PublicationsService {
     const dayAgo = new Date(Date.now() - DAY_MS);
     const [recent, daily] = await this.prisma.db.$transaction([
       this.prisma.db.communityNote.count({
-        where: { publicationId: id, authorId: user.id, createdAt: { gte: tenMinutesAgo }, deletedAt: null },
+        where: {
+          publicationId: id,
+          authorId: user.id,
+          createdAt: { gte: tenMinutesAgo },
+          deletedAt: null,
+        },
       }),
       this.prisma.db.communityNote.count({
-        where: { authorId: user.id, createdAt: { gte: dayAgo }, deletedAt: null },
+        where: {
+          authorId: user.id,
+          createdAt: { gte: dayAgo },
+          deletedAt: null,
+        },
       }),
     ]);
     if (recent > 0 || daily >= 20) {
@@ -365,45 +461,98 @@ export class PublicationsService {
     }
     const note = await this.prisma.db.communityNote.create({
       data: { publicationId: id, authorId: user.id, body: input.body },
-      select: { id: true, body: true, createdAt: true, author: { select: { publicAlias: true } } },
+      select: {
+        id: true,
+        body: true,
+        createdAt: true,
+        author: { select: { publicAlias: true } },
+      },
     });
-    await this.prisma.db.publication.update({ where: { id }, data: { lastActivityAt: new Date() } });
+    await this.prisma.db.publication.update({
+      where: { id },
+      data: { lastActivityAt: new Date() },
+    });
     return note;
   }
 
   async removeNote(id: string, noteId: string, user: AuthUser) {
-    const note = await this.prisma.db.communityNote.findUnique({ where: { id: noteId } });
-    if (!note || note.publicationId !== id) throw new NotFoundException('La nota no existe.');
-    if (note.authorId !== user.id && user.role === 'MEMBER') throw new ForbiddenException('No puedes borrar esta nota.');
-    await this.prisma.db.communityNote.update({ where: { id: noteId }, data: { deletedAt: new Date() } });
+    const note = await this.prisma.db.communityNote.findUnique({
+      where: { id: noteId },
+    });
+    if (!note || note.publicationId !== id)
+      throw new NotFoundException('La nota no existe.');
+    if (note.authorId !== user.id && user.role === 'MEMBER')
+      throw new ForbiddenException('No puedes borrar esta nota.');
+    await this.prisma.db.communityNote.update({
+      where: { id: noteId },
+      data: { deletedAt: new Date() },
+    });
     return { id: noteId, deleted: true };
   }
 
   async report(id: string, input: AbuseReportInput, user: AuthUser) {
     await this.ensureVisible(id);
     await this.prisma.db.abuseReport.upsert({
-      where: { publicationId_reporterId: { publicationId: id, reporterId: user.id } },
-      create: { publicationId: id, reporterId: user.id, reason: input.reason, details: input.details || null },
-      update: { reason: input.reason, details: input.details || null, resolvedAt: null, createdAt: new Date() },
+      where: {
+        publicationId_reporterId: { publicationId: id, reporterId: user.id },
+      },
+      create: {
+        publicationId: id,
+        reporterId: user.id,
+        reason: input.reason,
+        details: input.details || null,
+      },
+      update: {
+        reason: input.reason,
+        details: input.details || null,
+        resolvedAt: null,
+        createdAt: new Date(),
+      },
     });
     const count = await this.prisma.db.abuseReport.count({
-      where: { publicationId: id, resolvedAt: null, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
+      where: {
+        publicationId: id,
+        resolvedAt: null,
+        createdAt: { gte: new Date(Date.now() - DAY_MS) },
+      },
     });
     if (count >= 3) {
-      await this.prisma.db.publication.update({ where: { id }, data: { moderationState: 'UNDER_REVIEW' } });
+      await this.prisma.db.publication.update({
+        where: { id },
+        data: { moderationState: 'UNDER_REVIEW' },
+      });
     }
     return { received: true, underReview: count >= 3 };
   }
 
-  async uploadMedia(id: string, file: Express.Multer.File, altText: string, user: AuthUser) {
+  async uploadMedia(
+    id: string,
+    file: Express.Multer.File,
+    altText: string,
+    user: AuthUser,
+  ) {
     const publication = await this.assertOwner(id, user, true);
     const max = publication.kind === 'CASE' ? 3 : 1;
-    if (publication.media.length >= max) throw new BadRequestException(`Esta publicación admite máximo ${max} imagen(es).`);
-    if (!file) throw new BadRequestException('Selecciona una imagen para subir.');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype) || file.size > 5 * 1024 * 1024) {
-      throw new BadRequestException('La imagen debe ser JPEG, PNG o WebP y pesar máximo 5 MB.');
+    if (publication.media.length >= max)
+      throw new BadRequestException(
+        `Esta publicación admite máximo ${max} imagen(es).`,
+      );
+    if (!file)
+      throw new BadRequestException('Selecciona una imagen para subir.');
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      throw new BadRequestException(
+        'La imagen debe ser JPEG, PNG o WebP y pesar máximo 5 MB.',
+      );
     }
-    const extension = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/jpeg' ? 'jpg' : 'webp';
+    const extension =
+      file.mimetype === 'image/png'
+        ? 'png'
+        : file.mimetype === 'image/jpeg'
+          ? 'jpg'
+          : 'webp';
     const path = `${id}/${randomUUID()}.${extension}`;
     await this.storage.upload(path, file);
     return this.prisma.db.mediaAsset.create({
@@ -412,7 +561,8 @@ export class PublicationsService {
         storagePath: path,
         mimeType: file.mimetype,
         sizeBytes: file.size,
-        altText: altText.trim().slice(0, 240) || `Imagen de ${publication.title}`,
+        altText:
+          altText.trim().slice(0, 240) || `Imagen de ${publication.title}`,
         position: publication.media.length,
       },
     });
@@ -420,8 +570,11 @@ export class PublicationsService {
 
   async removeMedia(id: string, mediaId: string, user: AuthUser) {
     await this.assertOwner(id, user);
-    const media = await this.prisma.db.mediaAsset.findUnique({ where: { id: mediaId } });
-    if (!media || media.publicationId !== id) throw new NotFoundException('La imagen no existe.');
+    const media = await this.prisma.db.mediaAsset.findUnique({
+      where: { id: mediaId },
+    });
+    if (!media || media.publicationId !== id)
+      throw new NotFoundException('La imagen no existe.');
     await this.storage.remove([media.storagePath]);
     await this.prisma.db.mediaAsset.delete({ where: { id: mediaId } });
     return { id: mediaId, deleted: true };
@@ -442,7 +595,9 @@ export class PublicationsService {
     actor: AuthUser,
     canonicalPublicationId?: string,
   ) {
-    const publication = await this.prisma.db.publication.findUnique({ where: { id } });
+    const publication = await this.prisma.db.publication.findUnique({
+      where: { id },
+    });
     if (!publication) throw new NotFoundException('La publicación no existe.');
     const newState = action === 'HIDE' ? 'HIDDEN' : 'VISIBLE';
     await this.prisma.db.$transaction([
@@ -464,7 +619,10 @@ export class PublicationsService {
           newState,
         },
       }),
-      this.prisma.db.abuseReport.updateMany({ where: { publicationId: id }, data: { resolvedAt: new Date() } }),
+      this.prisma.db.abuseReport.updateMany({
+        where: { publicationId: id },
+        data: { resolvedAt: new Date() },
+      }),
     ]);
     return { id, moderationState: newState };
   }
@@ -489,12 +647,17 @@ export class PublicationsService {
     };
   }
 
-  private async serialize(record: any, authenticated: boolean) {
-    const current = record.signals.filter((signal: any) => signal.value === 'CURRENT').length;
-    const outdated = record.signals.filter((signal: any) => signal.value === 'OUTDATED').length;
-    const canSeeExactLocation = authenticated || record.locationVisibility === 'PUBLIC';
+  private async serialize(record: PublicationRecord, authenticated: boolean) {
+    const current = record.signals.filter(
+      (signal) => signal.value === 'CURRENT',
+    ).length;
+    const outdated = record.signals.filter(
+      (signal) => signal.value === 'OUTDATED',
+    ).length;
+    const canSeeExactLocation =
+      authenticated || record.locationVisibility === 'PUBLIC';
     const media = await Promise.all(
-      record.media.map(async (asset: any) => ({
+      record.media.map(async (asset) => ({
         id: asset.id,
         url: (await this.storage.signedUrl(asset.storagePath)) ?? '',
         altText: asset.altText,
@@ -526,7 +689,10 @@ export class PublicationsService {
       hasProtectedContact: Boolean(record.contact),
       media,
       case: record.caseReport
-        ? { ...record.caseReport, occurredAt: record.caseReport.occurredAt.toISOString() }
+        ? {
+            ...record.caseReport,
+            occurredAt: record.caseReport.occurredAt.toISOString(),
+          }
         : null,
       aid: record.aidPost
         ? { ...record.aidPost, expiresAt: record.expiresAt?.toISOString() }
@@ -562,11 +728,20 @@ export class PublicationsService {
   private async signalSummary(id: string) {
     const signals = await this.prisma.db.communitySignal.groupBy({
       by: ['value'],
-      where: { publicationId: id, updatedAt: { gte: new Date(Date.now() - DAY_MS) } },
+      where: {
+        publicationId: id,
+        updatedAt: { gte: new Date(Date.now() - DAY_MS) },
+      },
       _count: true,
     });
-    const current = signals.find((value) => value.value === 'CURRENT')?._count ?? 0;
-    const outdated = signals.find((value) => value.value === 'OUTDATED')?._count ?? 0;
-    return { current, outdated, possibleOutdated: outdated >= 3 && outdated > current };
+    const current =
+      signals.find((value) => value.value === 'CURRENT')?._count ?? 0;
+    const outdated =
+      signals.find((value) => value.value === 'OUTDATED')?._count ?? 0;
+    return {
+      current,
+      outdated,
+      possibleOutdated: outdated >= 3 && outdated > current,
+    };
   }
 }
