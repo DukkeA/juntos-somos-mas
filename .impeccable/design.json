@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-14T10:20:00-05:00",
+  "title": "Design System: Juntos somos más",
+  "extensions": {
+    "colorMeta": {
+      "community-olive": { "role": "primary", "displayName": "Community Olive", "canonical": "oklch(0.51 0.075 130.1256)", "tonalRamp": ["oklch(0.18 0.04 130)", "oklch(0.28 0.055 130)", "oklch(0.4 0.07 130)", "oklch(0.51 0.075 130)", "oklch(0.62 0.065 130)", "oklch(0.74 0.05 130)", "oklch(0.86 0.03 130)", "oklch(0.95 0.012 130)"] },
+      "warm-paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "oklch(0.994 0 0)", "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.28 0 0)", "oklch(0.42 0 0)", "oklch(0.56 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(0.994 0 0)"] },
+      "emergency-red": { "role": "primary", "displayName": "Emergency Red", "canonical": "oklch(0.4926 0.1864 26.2192)", "tonalRamp": ["oklch(0.18 0.08 26)", "oklch(0.28 0.12 26)", "oklch(0.38 0.16 26)", "oklch(0.49 0.186 26)", "oklch(0.6 0.15 26)", "oklch(0.72 0.1 26)", "oklch(0.84 0.055 26)", "oklch(0.95 0.02 26)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Urgent Display", "purpose": "One decisive page or hero heading." },
+      "body": { "displayName": "Stress-readable Body", "purpose": "Instructions and publication content." },
+      "label": { "displayName": "Operational Label", "purpose": "Eyebrows, sequence markers, and compact status context." }
+    },
+    "shadows": [
+      { "name": "ambient-rest", "value": "0 2px 3px hsl(0 0% 0% / 0.08)", "purpose": "Subtle separation for actionable surfaces." },
+      { "name": "ambient-hover", "value": "0 4px 8px hsl(0 0% 0% / 0.14)", "purpose": "Restricted to hover and sticky layers." }
+    ],
+    "motion": [
+      { "name": "state-transition", "value": "200ms ease-out", "purpose": "Color, focus, and slight hover changes only." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Calm, high-contrast primary task action.", "html": "<button class=\"ds-btn-primary\">Buscar información</button>", "css": ".ds-btn-primary{background:oklch(0.51 0.075 130.1256);color:oklch(0.994 0 0);border:0;border-radius:.9rem;padding:.75rem 1.25rem;font:600 14px 'Plus Jakarta Sans',sans-serif;transition:background 200ms,transform 200ms}.ds-btn-primary:hover{background:oklch(.46 .075 130);transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid oklch(.56 .055 133/.35);outline-offset:2px}" },
+    { "name": "Outline Button", "kind": "button", "description": "Secondary action without competing with the primary.", "html": "<button class=\"ds-btn-outline\">Crear publicación</button>", "css": ".ds-btn-outline{background:oklch(.994 0 0);color:oklch(0 0 0);border:1px solid oklch(.93 .009 286);border-radius:.9rem;padding:.75rem 1.25rem;font:600 14px 'Plus Jakarta Sans',sans-serif}.ds-btn-outline:hover{background:oklch(.97 0 0)}.ds-btn-outline:focus-visible{outline:3px solid oklch(.56 .055 133/.35);outline-offset:2px}" },
+    { "name": "Search Field", "kind": "input", "refersTo": "input", "description": "Persistent label and quiet fill for rapid scanning.", "html": "<label class=\"ds-field\">Palabra o nombre<input placeholder=\"Ej. Laura, perro café...\"></label>", "css": ".ds-field{display:grid;gap:8px;color:oklch(0 0 0);font:600 14px 'Plus Jakarta Sans',sans-serif}.ds-field input{background:oklch(.97 0 0);border:1px solid transparent;border-radius:.9rem;padding:.7rem .8rem;font:400 14px 'Plus Jakarta Sans',sans-serif}.ds-field input:focus{border-color:oklch(.56 .055 133);outline:3px solid oklch(.56 .055 133/.25)}" },
+    { "name": "Publication Card", "kind": "card", "refersTo": "card", "description": "Compact information surface with location and recency.", "html": "<article class=\"ds-card\"><small>PERSONA DESAPARECIDA</small><h3>Buscamos a María Fernanda</h3><p>Vista por última vez en el centro.</p><footer>Pereira · hace 12 min</footer></article>", "css": ".ds-card{max-width:320px;background:oklch(.994 0 0);border:1px solid oklch(.93 .009 286);border-radius:1.26rem;padding:1.25rem;color:oklch(0 0 0);font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 2px 3px hsl(0 0% 0%/.08)}.ds-card small{color:oklch(.51 .075 130);font:600 11px 'IBM Plex Mono',monospace}.ds-card h3{font-size:18px;margin:12px 0 8px}.ds-card p,.ds-card footer{color:oklch(.46 .008 130);line-height:1.6}.ds-card footer{font-size:12px;margin-top:16px}" },
+    { "name": "Status Chip", "kind": "chip", "description": "Short category or freshness signal.", "html": "<span class=\"ds-chip\">LUGAR DE APOYO</span>", "css": ".ds-chip{display:inline-flex;background:oklch(.8789 .0133 130.7936);color:oklch(.2 .02 130);border-radius:999px;padding:.35rem .65rem;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.04em}" }
+  ],
+  "narrative": {
+    "northStar": "The Calm Field Desk",
+    "overview": "The interface feels like a dependable public-service desk assembled quickly but carefully: calm, legible, direct, and ready for dense information. Warm paper surfaces and grounded olive actions reduce alarm while retaining urgency through hierarchy and clear safety language.",
+    "keyCharacteristics": ["Calm olive identity with high-contrast black type.", "Compact, mobile-first information density.", "Clear actions and plain-language recovery states.", "Restrained motion and modest surface depth."],
+    "rules": [
+      { "name": "The Sparse Signal Rule", "body": "Community olive directs action and orientation; it does not flood whole reading surfaces.", "section": "colors" },
+      { "name": "The Stress Reading Rule", "body": "Use short line lengths, explicit labels, and generous body leading; never make a person decode clever copy during an emergency.", "section": "typography" },
+      { "name": "The Flat-at-Rest Rule", "body": "A card should not look elevated until interaction or hierarchy makes elevation useful.", "section": "elevation" }
+    ],
+    "dos": ["Do lead every task page with one clear heading and one explanatory paragraph.", "Do use loading, empty, offline, and error states that explain the next action.", "Do use real citizen imagery only when it materially helps identify a case.", "Do protect exact locations and contact data through explicit UI language."],
+    "donts": ["Don't use generic disaster photos, dramatic gradients, or fear-based copy.", "Don't create ornamental dashboards, maps, or charts when a list answers the task.", "Don't stack rounded cards inside rounded cards without a functional boundary.", "Don't animate essential emergency information or cache it for offline display."]
+  }
+}

@@ -1,0 +1,30 @@
+# Estado de implementación
+
+Actualizado: 14 de agosto de 2026.
+
+## Completado
+
+- Contexto de producto, arquitectura, dominio, seguridad y planes por paquete.
+- Monorepo pnpm con contratos Zod compartidos.
+- Prisma 7 con modelos, migraciones e índices aplicados al Supabase remoto.
+- Usuario remoto dedicado `prisma`, conexión por Supavisor y baseline de las dos migraciones locales completado.
+- Bucket privado `publication-media` con límite de 5 MB y MIME restringidos.
+- API versionada con autenticación JWT, roles, CRUD, contactos protegidos, medios, señales, notas, reportes y moderación.
+- Frontend responsive con búsqueda, publicación, detalle, cuenta, moderación, OAuth y estados de recuperación.
+- PWA instalable con shell mínimo y política de no cachear datos de emergencia.
+- Dockerfiles y Compose sin PostgreSQL local.
+- Google OAuth verificado hasta el consentimiento: Supabase redirige a Google con retorno configurado por `/auth/callback`.
+- Storage privado configurado localmente con una clave secreta del backend.
+- Cuenta administradora configurada mediante `ADMIN_EMAILS`, sin versionar su dirección.
+
+## Configuración externa pendiente
+
+1. Añadir los dominios de producción a las URLs permitidas de Supabase Auth y a CORS cuando se defina el hosting.
+2. Diseñar políticas antes de habilitar RLS si el esquema `app` llega a exponerse mediante Data API.
+
+## Verificaciones remotas
+
+- Security Advisor de Supabase: solo advierte que la protección de contraseñas filtradas está desactivada; no afecta el flujo actual, que usa exclusivamente Google OAuth.
+- Performance Advisor: solo informa índices sin uso, esperado con tablas vacías; no recomienda retirarlos antes de tráfico real.
+- El esquema `app` no está expuesto por PostgREST y sus permisos para `anon` y `authenticated` fueron revocados. La API es el único acceso de dominio.
+- El inspector genérico de tablas marca RLS desactivado en `app`. No se habilitó automáticamente: requiere decidir políticas antes de exponer el esquema mediante Data API.
