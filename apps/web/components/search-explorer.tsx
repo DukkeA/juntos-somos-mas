@@ -258,7 +258,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
 
         {query.isPending ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, index) => (
+            {Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} className="h-56 rounded-xl" />
             ))}
           </div>

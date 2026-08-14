@@ -55,71 +55,75 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
         Publicar
       </Button>
 
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" size="icon" aria-label="Abrir menú" />}>
-          <Menu />
-        </SheetTrigger>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Navegación</SheetTitle>
-            <SheetDescription>Encuentra información o comparte una actualización.</SheetDescription>
-          </SheetHeader>
-          <nav className="flex flex-col px-4" aria-label="Navegación móvil">
-            <SheetClose
-              render={
-                <Link
-                  href="/buscar"
-                  aria-current={pathname === '/buscar' ? 'page' : undefined}
-                  className={cn(
-                    'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
-                    pathname === '/buscar' && 'bg-muted',
-                  )}
-                />
-              }
-            >
-              Explorar publicaciones
-            </SheetClose>
-            <SheetClose
-              render={
-                <Link
-                  href={signedIn ? '/publicar' : '/ingresar?next=/publicar'}
-                  className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-                />
-              }
-            >
-              Publicar información
-            </SheetClose>
-            <SheetClose
-              render={
-                <Link
-                  href={accountHref}
-                  aria-current={pathname === accountHref ? 'page' : undefined}
-                  className={cn(
-                    'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
-                    pathname === accountHref && 'bg-muted',
-                  )}
-                />
-              }
-            >
-              {signedIn ? 'Mis publicaciones' : 'Ingresar'}
-            </SheetClose>
-            <div className="my-3 border-t" />
-            {secondaryLinks.map(([label, href]) => (
+      <div className="md:hidden">
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" size="icon" aria-label="Abrir menú" />}>
+            <Menu />
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Navegación</SheetTitle>
+              <SheetDescription>
+                Encuentra información o comparte una actualización.
+              </SheetDescription>
+            </SheetHeader>
+            <nav className="flex flex-col px-4" aria-label="Navegación móvil">
               <SheetClose
-                key={href}
                 render={
                   <Link
-                    href={href}
-                    className="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+                    href="/buscar"
+                    aria-current={pathname === '/buscar' ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+                      pathname === '/buscar' && 'bg-muted',
+                    )}
                   />
                 }
               >
-                {label}
+                Explorar publicaciones
               </SheetClose>
-            ))}
-          </nav>
-        </SheetContent>
-      </Sheet>
+              <SheetClose
+                render={
+                  <Link
+                    href={signedIn ? '/publicar' : '/ingresar?next=/publicar'}
+                    className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+                  />
+                }
+              >
+                Publicar información
+              </SheetClose>
+              <SheetClose
+                render={
+                  <Link
+                    href={accountHref}
+                    aria-current={pathname === accountHref ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+                      pathname === accountHref && 'bg-muted',
+                    )}
+                  />
+                }
+              >
+                {signedIn ? 'Mis publicaciones' : 'Ingresar'}
+              </SheetClose>
+              <div className="my-3 border-t" />
+              {secondaryLinks.map(([label, href]) => (
+                <SheetClose
+                  key={href}
+                  render={
+                    <Link
+                      href={href}
+                      className="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+                    />
+                  }
+                >
+                  {label}
+                </SheetClose>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      </div>
     </div>
   );
 }

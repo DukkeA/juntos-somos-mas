@@ -70,7 +70,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="mb-7 flex items-center justify-between gap-4">
+        <div className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-4">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Publicaciones recientes</h2>
           <Button variant="ghost" render={<Link href="/buscar" />}>
             Explorar todas

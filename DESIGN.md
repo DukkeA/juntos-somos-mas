@@ -5,7 +5,7 @@ colors:
   community-olive: "oklch(0.51 0.075 130.1256)"
   shelter-green: "oklch(0.4429 0.0444 134.5073)"
   warm-paper: "oklch(0.994 0 0)"
-  ink: "oklch(0 0 0)"
+  ink: "oklch(0.2 0.015 125)"
   quiet-surface: "oklch(0.9702 0 0)"
   grounded-muted: "oklch(0.46 0.008 130)"
   soft-border: "oklch(0.93 0.0094 286.2156)"
@@ -16,7 +16,7 @@ typography:
     fontSize: "clamp(2.25rem, 6vw, 3.75rem)"
     fontWeight: 800
     lineHeight: 1.06
-    letterSpacing: "-0.045em"
+    letterSpacing: "-0.035em"
   body:
     fontFamily: "Plus Jakarta Sans, sans-serif"
     fontSize: "1rem"
@@ -66,7 +66,7 @@ It avoids disaster spectacle and decorative sentimentality. Citizen-provided ima
 
 **Key Characteristics:**
 
-- Calm olive identity with high-contrast black type.
+- Calm olive identity with high-contrast, green-tinted ink.
 - Compact, mobile-first information density.
 - Clear actions and plain-language recovery states.
 - Restrained motion and modest surface depth.
@@ -83,7 +83,7 @@ The palette is an olive civic field kit over warm paper, with red reserved for d
 **Body Font:** Plus Jakarta Sans
 **Label/Mono Font:** IBM Plex Mono
 
-Plus Jakarta Sans keeps headings and body copy familiar and direct. IBM Plex Mono distinguishes short operational labels, sequence markers, and eyebrow copy without becoming a decorative motif.
+Plus Jakarta Sans keeps headings and body copy familiar and direct. IBM Plex Mono is reserved for short operational labels and sequence markers; headings carry their own hierarchy without decorative eyebrow copy.
 
 **The Stress Reading Rule.** Use short line lengths, explicit labels, and generous body leading; never make a person decode clever copy during an emergency.
 
@@ -117,7 +117,7 @@ Inputs use a quiet neutral fill, 0.9rem corners, explicit persistent labels, and
 
 ### Navigation
 
-The header stays visible while scrolling. Desktop uses direct text navigation; mobile keeps search, publish, and menu as distinct actions. The compact heart-and-hand mark is the only persistent brand ornament.
+The header stays visible while scrolling. Desktop exposes only Explorar, Publicar and account access. Mobile keeps a single menu that reveals those same destinations plus secondary information; the emergency 123 action remains direct at every size. The compact heart-and-hand mark is the only persistent brand ornament.
 
 ## Do's and Don'ts
 
