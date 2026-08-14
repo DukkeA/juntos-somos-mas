@@ -299,7 +299,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
                 Amplía la búsqueda o comparte la información que falta.
               </EmptyDescription>
             </EmptyHeader>
-            <EmptyContent className="sm:flex-row">
+            <EmptyContent className="sm:flex-row mx-auto justify-center">
               {activeFilterCount > 0 && (
                 <Button variant="outline" onClick={reset}>
                   <RotateCcw data-icon="inline-start" />
