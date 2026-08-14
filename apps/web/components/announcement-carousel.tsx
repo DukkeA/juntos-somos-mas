@@ -43,7 +43,7 @@ export function AnnouncementCarousel() {
                       src={announcement.image.url}
                       alt={announcement.image.altText}
                       isSensitive={announcement.image.isSensitive}
-                      className="aspect-[4/3] rounded-none border-b md:aspect-auto md:min-h-full md:border-r md:border-b-0"
+                      className="aspect-4/3 rounded-none border-b md:aspect-auto md:min-h-full md:border-r md:border-b-0"
                       imageClassName="object-contain"
                       loading={index === 0 ? 'eager' : 'lazy'}
                       sizes="(max-width: 768px) 100vw, 52vw"
