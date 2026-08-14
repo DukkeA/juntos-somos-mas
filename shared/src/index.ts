@@ -36,6 +36,7 @@ export const reportReasons = [
   "DUPLICATE",
   "OTHER",
 ] as const;
+export const announcementStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
 export const publicationKindSchema = z.enum(publicationKinds);
 export const publicationLifecycleSchema = z.enum(publicationLifecycle);
@@ -48,9 +49,20 @@ export const resourceTypeSchema = z.enum(resourceTypes);
 export const locationVisibilitySchema = z.enum(locationVisibilities);
 export const communitySignalSchema = z.enum(communitySignals);
 export const reportReasonSchema = z.enum(reportReasons);
+export const announcementStatusSchema = z.enum(announcementStatuses);
 
-const optionalShortText = z.string().trim().max(160).optional().or(z.literal(""));
-const optionalLongText = z.string().trim().max(1000).optional().or(z.literal(""));
+const optionalShortText = z
+  .string()
+  .trim()
+  .max(160)
+  .optional()
+  .or(z.literal(""));
+const optionalLongText = z
+  .string()
+  .trim()
+  .max(1000)
+  .optional()
+  .or(z.literal(""));
 
 export const googleMapsUrlSchema = z
   .url("Ingresa un enlace válido")
@@ -81,7 +93,11 @@ export const locationInputSchema = z.object({
 
 const basePublicationInputSchema = z.object({
   title: z.string().trim().min(5, "Escribe un título más descriptivo").max(120),
-  summary: z.string().trim().min(10, "Agrega un poco más de contexto").max(1000),
+  summary: z
+    .string()
+    .trim()
+    .min(10, "Agrega un poco más de contexto")
+    .max(1000),
   location: locationInputSchema,
   contactName: z.string().trim().min(2).max(100),
   contactPhone: z
@@ -124,16 +140,17 @@ export const createAidPublicationSchema = basePublicationInputSchema.extend({
   }),
 });
 
-export const createResourcePublicationSchema = basePublicationInputSchema.extend({
-  kind: z.literal("RESOURCE"),
-  resource: z.object({
-    resourceType: resourceTypeSchema,
-    openingHours: z.string().trim().min(3).max(500),
-    requirements: optionalLongText,
-    sourceType: z.enum(["COMMUNITY", "OFFICIAL"]).default("COMMUNITY"),
-    sourceUrl: z.url().optional().or(z.literal("")),
-  }),
-});
+export const createResourcePublicationSchema =
+  basePublicationInputSchema.extend({
+    kind: z.literal("RESOURCE"),
+    resource: z.object({
+      resourceType: resourceTypeSchema,
+      openingHours: z.string().trim().min(3).max(500),
+      requirements: optionalLongText,
+      sourceType: z.enum(["COMMUNITY", "OFFICIAL"]).default("COMMUNITY"),
+      sourceUrl: z.url().optional().or(z.literal("")),
+    }),
+  });
 
 export const createPublicationSchema = z.discriminatedUnion("kind", [
   createCasePublicationSchema,
@@ -172,7 +189,8 @@ export const communityNoteInputSchema = z.object({
     .min(2)
     .max(500)
     .refine(
-      (value) => !/https?:\/\/|www\.|\S+@\S+|(?:\+?57\s?)?\d[\d\s()-]{6,}/i.test(value),
+      (value) =>
+        !/https?:\/\/|www\.|\S+@\S+|(?:\+?57\s?)?\d[\d\s()-]{6,}/i.test(value),
       "No publiques enlaces, correos o teléfonos en las notas",
     ),
 });
@@ -186,6 +204,42 @@ export const abuseReportInputSchema = z.object({
   details: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
+const announcementInputFields = {
+  title: z.string().trim().min(5, "Escribe un título más descriptivo").max(120),
+  body: z.string().trim().min(10, "Agrega un poco más de contexto").max(500),
+  linkUrl: z
+    .url("Ingresa un enlace válido")
+    .max(500)
+    .optional()
+    .or(z.literal("")),
+  linkLabel: z.string().trim().max(60).optional().or(z.literal("")),
+  status: announcementStatusSchema.default("DRAFT"),
+  position: z.number().int().min(0).max(100).default(0),
+  startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime().optional().or(z.literal("")),
+};
+
+export const createAnnouncementSchema = z
+  .object(announcementInputFields)
+  .refine(
+    ({ startsAt, endsAt }) => !endsAt || new Date(endsAt) > new Date(startsAt),
+    {
+      message: "La fecha final debe ser posterior a la inicial",
+      path: ["endsAt"],
+    },
+  );
+
+export const updateAnnouncementSchema = z.object({
+  title: announcementInputFields.title.optional(),
+  body: announcementInputFields.body.optional(),
+  linkUrl: announcementInputFields.linkUrl,
+  linkLabel: announcementInputFields.linkLabel,
+  status: announcementStatusSchema.optional(),
+  position: announcementInputFields.position.optional(),
+  startsAt: announcementInputFields.startsAt.optional(),
+  endsAt: announcementInputFields.endsAt,
+});
+
 export type CreatePublicationInput = z.infer<typeof createPublicationSchema>;
 export type UpdatePublicationInput = z.infer<typeof updatePublicationSchema>;
 export type PublicationFilters = z.infer<typeof publicationFiltersSchema>;
@@ -193,6 +247,8 @@ export type LocationInput = z.infer<typeof locationInputSchema>;
 export type CommunitySignalInput = z.infer<typeof communitySignalInputSchema>;
 export type CommunityNoteInput = z.infer<typeof communityNoteInputSchema>;
 export type AbuseReportInput = z.infer<typeof abuseReportInputSchema>;
+export type CreateAnnouncementInput = z.infer<typeof createAnnouncementSchema>;
+export type UpdateAnnouncementInput = z.infer<typeof updateAnnouncementSchema>;
 
 export interface ApiError {
   code: string;
@@ -228,6 +284,11 @@ export interface PublicationSummary {
   lastActivityAt: string;
   possibleOutdated: boolean;
   signalCounts: { current: number; outdated: number };
+  coverImage?: {
+    url: string;
+    altText: string;
+    isSensitive: boolean;
+  } | null;
   case?: {
     subjectType: (typeof subjectTypes)[number];
     caseType: (typeof caseTypes)[number];
@@ -260,8 +321,28 @@ export interface PublicationDetail extends PublicationSummary {
     id: string;
     url: string;
     altText: string;
+    isSensitive: boolean;
     position: number;
   }>;
+}
+
+export interface AnnouncementSummary {
+  id: string;
+  title: string;
+  body: string;
+  linkUrl?: string | null;
+  linkLabel?: string | null;
+  image?: {
+    url: string;
+    altText: string;
+    isSensitive: boolean;
+  } | null;
+  status: (typeof announcementStatuses)[number];
+  position: number;
+  startsAt: string;
+  endsAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export const colombiaDepartments = [
@@ -292,7 +373,10 @@ export const colombiaDepartments = [
   { code: "81", name: "Arauca" },
   { code: "85", name: "Casanare" },
   { code: "86", name: "Putumayo" },
-  { code: "88", name: "Archipiélago de San Andrés, Providencia y Santa Catalina" },
+  {
+    code: "88",
+    name: "Archipiélago de San Andrés, Providencia y Santa Catalina",
+  },
   { code: "91", name: "Amazonas" },
   { code: "94", name: "Guainía" },
   { code: "95", name: "Guaviare" },
