@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AnnouncementsController } from './announcements/announcements.controller';
 import { AnnouncementsService } from './announcements/announcements.service';
+import { AuthController } from './auth/auth.controller';
 import { AuthGuard } from './auth/auth.guard';
 import { RolesGuard } from './auth/roles.guard';
 import { ModerationController } from './publications/moderation.controller';
@@ -23,6 +24,7 @@ import { StorageService } from './storage/storage.service';
   ],
   controllers: [
     AppController,
+    AuthController,
     PublicationsController,
     ModerationController,
     AnnouncementsController,

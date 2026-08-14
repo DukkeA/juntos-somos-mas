@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Plus } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Menu, Plus, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -23,6 +25,14 @@ const secondaryLinks = [
 export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const accountHref = signedIn ? '/mis-publicaciones' : '/ingresar';
+  const currentUser = useQuery({
+    queryKey: ['auth', 'me'],
+    queryFn: () => apiFetch<{ role: 'MEMBER' | 'MODERATOR' | 'ADMIN' }>('/auth/me'),
+    enabled: signedIn,
+    staleTime: 5 * 60_000,
+  });
+  const canModerate = currentUser.data?.role === 'MODERATOR' || currentUser.data?.role === 'ADMIN';
+  const panelActive = pathname.startsWith('/moderacion');
 
   return (
     <div className="ml-auto flex items-center gap-2">
@@ -46,6 +56,17 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
           {signedIn ? 'Mis publicaciones' : 'Ingresar'}
         </Button>
       </nav>
+
+      {canModerate && (
+        <Button
+          variant="outline"
+          className={cn('hidden md:inline-flex', panelActive && 'bg-muted text-foreground')}
+          render={<Link href="/moderacion" aria-current={panelActive ? 'page' : undefined} />}
+        >
+          <ShieldCheck data-icon="inline-start" />
+          Panel
+        </Button>
+      )}
 
       <Button
         className="hidden sm:inline-flex"
@@ -106,6 +127,23 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
               >
                 {signedIn ? 'Mis publicaciones' : 'Ingresar'}
               </SheetClose>
+              {canModerate && (
+                <SheetClose
+                  render={
+                    <Link
+                      href="/moderacion"
+                      aria-current={panelActive ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+                        panelActive && 'bg-muted',
+                      )}
+                    />
+                  }
+                >
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  Panel de moderación
+                </SheetClose>
+              )}
               <div className="my-3 border-t" />
               {secondaryLinks.map(([label, href]) => (
                 <SheetClose
