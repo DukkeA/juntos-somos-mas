@@ -25,7 +25,7 @@ export function EditPublicationForm({ id }: { id: string }) {
     onSuccess: () => router.push(`/publicaciones/${id}`),
     onError: (e: Error) => setError(e.message),
   });
-  if (query.isPending) return <Skeleton className="h-96 rounded-2xl" />;
+  if (query.isPending) return <Skeleton className="h-96 rounded-xl" />;
   if (query.isError) return <p role="alert">No pudimos cargar la publicación.</p>;
   const item = query.data;
   return (
@@ -56,7 +56,6 @@ export function EditPublicationForm({ id }: { id: string }) {
             minLength={5}
             maxLength={120}
             required
-            className="h-10 rounded-xl"
           />
         </Field>
         <Field>
@@ -74,21 +73,11 @@ export function EditPublicationForm({ id }: { id: string }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="neighborhood">Barrio o sector</FieldLabel>
-            <Input
-              id="neighborhood"
-              name="neighborhood"
-              defaultValue={item.neighborhood ?? ''}
-              className="h-10 rounded-xl"
-            />
+            <Input id="neighborhood" name="neighborhood" defaultValue={item.neighborhood ?? ''} />
           </Field>
           <Field>
             <FieldLabel htmlFor="address">Dirección</FieldLabel>
-            <Input
-              id="address"
-              name="address"
-              defaultValue={item.address ?? ''}
-              className="h-10 rounded-xl"
-            />
+            <Input id="address" name="address" defaultValue={item.address ?? ''} />
           </Field>
         </div>
         <Field>
@@ -109,7 +98,6 @@ export function EditPublicationForm({ id }: { id: string }) {
             name="googleMapsUrl"
             type="url"
             defaultValue={item.googleMapsUrl ?? ''}
-            className="h-10 rounded-xl"
           />
         </Field>
       </FieldGroup>

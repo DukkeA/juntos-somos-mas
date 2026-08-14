@@ -3,7 +3,6 @@ export const metadata: Metadata = { title: 'Acerca de' };
 export default function AboutPage() {
   return (
     <article className="prose-page">
-      <p className="eyebrow">Propósito</p>
       <h1>Una red simple para ayudarnos</h1>
       <p className="lead">
         Juntos somos más conecta búsquedas, hallazgos, ayudas y lugares de apoyo sin reemplazar los

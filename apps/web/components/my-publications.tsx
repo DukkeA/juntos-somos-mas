@@ -36,13 +36,13 @@ export function MyPublications() {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {[1, 2].map((i) => (
-          <Skeleton key={i} className="h-52 rounded-2xl" />
+          <Skeleton key={i} className="h-52 rounded-xl" />
         ))}
       </div>
     );
   if (query.isError)
     return (
-      <div className="rounded-2xl border border-dashed p-8 text-center">
+      <div className="rounded-xl border border-dashed p-8 text-center">
         <p className="font-bold">No pudimos cargar tus publicaciones.</p>
         <Button className="mt-4" variant="outline" onClick={() => query.refetch()}>
           Reintentar
@@ -51,7 +51,7 @@ export function MyPublications() {
     );
   if (!query.data.length)
     return (
-      <div className="rounded-2xl border border-dashed p-10 text-center">
+      <div className="rounded-xl border border-dashed p-10 text-center">
         <p className="font-bold">Aún no has publicado información.</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Comparte una búsqueda, una ayuda o un lugar de apoyo.
@@ -96,13 +96,7 @@ export function MyPublications() {
                 event.currentTarget.reset();
               }}
             >
-              <Input
-                name="file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                required
-                className="h-9 rounded-xl"
-              />
+              <Input name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
               <input type="hidden" name="altText" value={`Imagen de ${item.title}`} />
               <Button type="submit" size="icon" variant="outline" aria-label="Subir imagen">
                 <Upload />

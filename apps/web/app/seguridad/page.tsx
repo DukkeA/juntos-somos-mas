@@ -3,7 +3,6 @@ export const metadata: Metadata = { title: 'Seguridad y privacidad' };
 export default function SafetyPage() {
   return (
     <article className="prose-page">
-      <p className="eyebrow">Uso responsable</p>
       <h1>Seguridad y privacidad</h1>
       <p className="lead">
         La plataforma reduce la exposición de datos, pero cada publicación sigue siendo

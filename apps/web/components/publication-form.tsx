@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Loader2 } from 'lucide-react';
@@ -178,7 +179,6 @@ export function PublicationForm() {
                     ? 'Ej. Ofrezco transporte hacia Pereira'
                     : 'Ej. Centro de acopio abierto'
               }
-              className="h-10 rounded-xl"
             />
             <FieldDescription>Describe lo esencial sin escribir datos sensibles.</FieldDescription>
           </Field>
@@ -242,7 +242,7 @@ export function PublicationForm() {
           </Field>
           <Field className="sm:col-span-2">
             <FieldLabel htmlFor="googleMapsUrl">Enlace de Google Maps (opcional)</FieldLabel>
-            <Input id="googleMapsUrl" name="googleMapsUrl" type="url" className="h-10 rounded-xl" />
+            <Input id="googleMapsUrl" name="googleMapsUrl" type="url" />
           </Field>
         </FieldGroup>
       </FieldSet>
@@ -269,7 +269,7 @@ export function PublicationForm() {
           </Field>
         </FieldGroup>
       </FieldSet>
-      <div className="rounded-2xl border bg-muted/35 p-4 text-sm leading-6">
+      <div className="rounded-xl border bg-muted/35 p-4 text-sm leading-6">
         <div className="flex gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-700" />
           <p>
@@ -287,14 +287,14 @@ export function PublicationForm() {
           </ul>
         </FieldError>
       )}
-      <Button
-        type="submit"
-        size="lg"
-        className="h-11 w-full sm:w-auto"
-        disabled={mutation.isPending}
-      >
-        {mutation.isPending && <Loader2 className="animate-spin" />}Publicar información
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="submit" size="lg" disabled={mutation.isPending}>
+          {mutation.isPending && <Loader2 className="animate-spin" />}Publicar información
+        </Button>
+        <Button variant="ghost" render={<Link href="/buscar" />}>
+          Cancelar
+        </Button>
+      </div>
     </form>
   );
 }
@@ -313,7 +313,7 @@ function TextField({
   return (
     <Field>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <Input id={name} name={name} required={required} type={type} className="h-10 rounded-xl" />
+      <Input id={name} name={name} required={required} type={type} />
     </Field>
   );
 }

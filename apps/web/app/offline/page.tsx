@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 export default function OfflinePage() {
   return (
     <section className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-muted">
+      <span className="grid size-14 place-items-center rounded-xl bg-muted">
         <WifiOff className="size-7" />
       </span>
       <h1 className="mt-6 text-3xl font-bold">No hay conexión</h1>

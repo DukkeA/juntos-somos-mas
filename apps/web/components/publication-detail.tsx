@@ -93,7 +93,7 @@ export function PublicationDetail({ id }: { id: string }) {
   if (publication.isPending)
     return (
       <div className="mx-auto w-full max-w-5xl px-4 py-12">
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     );
   if (publication.isError)
@@ -151,7 +151,7 @@ export function PublicationDetail({ id }: { id: string }) {
                   media.url && (
                     <div
                       key={media.id}
-                      className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted"
+                      className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted"
                     >
                       <Image
                         src={media.url}
@@ -244,7 +244,7 @@ export function PublicationDetail({ id }: { id: string }) {
             </CardContent>
           </Card>
         </article>
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
+        <aside className="space-y-4 lg:sticky lg:top-32 lg:h-fit">
           <Card>
             <CardHeader>
               <CardTitle>Contacto protegido</CardTitle>

@@ -19,7 +19,7 @@ export function GoogleLoginButton({ next = '/mis-publicaciones' }: { next?: stri
     if (error) setLoading(false);
   };
   return (
-    <Button size="lg" className="h-11 w-full" onClick={signIn} disabled={loading}>
+    <Button size="lg" className="w-full" onClick={signIn} disabled={loading}>
       {loading ? <Loader2 className="animate-spin" /> : <GoogleIcon />}Continuar con Google
     </Button>
   );
