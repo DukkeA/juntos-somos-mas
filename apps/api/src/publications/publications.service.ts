@@ -529,6 +529,7 @@ export class PublicationsService {
     id: string,
     file: Express.Multer.File,
     altText: string,
+    isSensitive: boolean,
     user: AuthUser,
   ) {
     const publication = await this.assertOwner(id, user, true);
@@ -563,6 +564,7 @@ export class PublicationsService {
         sizeBytes: file.size,
         altText:
           altText.trim().slice(0, 240) || `Imagen de ${publication.title}`,
+        isSensitive,
         position: publication.media.length,
       },
     });
@@ -661,6 +663,7 @@ export class PublicationsService {
         id: asset.id,
         url: (await this.storage.signedUrl(asset.storagePath)) ?? '',
         altText: asset.altText,
+        isSensitive: asset.isSensitive,
         position: asset.position,
       })),
     );
@@ -686,6 +689,13 @@ export class PublicationsService {
       lastActivityAt: record.lastActivityAt.toISOString(),
       possibleOutdated: outdated >= 3 && outdated > current,
       signalCounts: { current, outdated },
+      coverImage: media[0]
+        ? {
+            url: media[0].url,
+            altText: media[0].altText,
+            isSensitive: media[0].isSensitive,
+          }
+        : null,
       hasProtectedContact: Boolean(record.contact),
       media,
       case: record.caseReport

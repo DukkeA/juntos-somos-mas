@@ -189,12 +189,14 @@ export class PublicationsController {
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
     @Body('altText') altText: string,
+    @Body('isSensitive') isSensitive: string,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.uploadMedia(
       id,
       file,
       altText ?? '',
+      isSensitive === 'true',
       request.user!,
     );
   }

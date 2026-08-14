@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
+import { AnnouncementsController } from './announcements/announcements.controller';
+import { AnnouncementsService } from './announcements/announcements.service';
 import { AuthGuard } from './auth/auth.guard';
 import { RolesGuard } from './auth/roles.guard';
 import { ModerationController } from './publications/moderation.controller';
@@ -19,11 +21,17 @@ import { StorageService } from './storage/storage.service';
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
-  controllers: [AppController, PublicationsController, ModerationController],
+  controllers: [
+    AppController,
+    PublicationsController,
+    ModerationController,
+    AnnouncementsController,
+  ],
   providers: [
     PrismaService,
     StorageService,
     PublicationsService,
+    AnnouncementsService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
