@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import {
   aidCategories,
   colombiaDepartments,
@@ -15,6 +15,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { labelFor } from '@/lib/labels';
 import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
@@ -31,6 +32,7 @@ import { FilterSelect } from '@/components/filter-select';
 import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 import { DateTimePicker } from '@/components/date-time-picker';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Spinner } from '@/components/ui/spinner';
 
 type Kind = 'CASE' | 'AID' | 'RESOURCE';
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
@@ -278,8 +280,9 @@ export function PublicationForm() {
         </FieldDescription>
         <FieldGroup className="grid gap-5 sm:grid-cols-2">
           <Field>
-            <FieldLabel>Departamento</FieldLabel>
+            <FieldLabel htmlFor="department">Departamento</FieldLabel>
             <FilterSelect
+              id="department"
               value={departmentCode}
               onChange={setDepartmentCode}
               label="Selecciona"
@@ -306,31 +309,32 @@ export function PublicationForm() {
           <TextField name="contactPhone" label="Teléfono" required type="tel" />
           <Field orientation="horizontal" className="sm:col-span-2">
             <Checkbox
+              id="contact-whatsapp"
               checked={whatsapp}
               onCheckedChange={(checked) => setWhatsapp(checked === true)}
             />
-            <FieldLabel>Este número recibe WhatsApp</FieldLabel>
+            <FieldLabel htmlFor="contact-whatsapp">Este número recibe WhatsApp</FieldLabel>
           </Field>
           <Field orientation="horizontal" className="sm:col-span-2">
             <Checkbox
+              id="contact-consent"
               checked={consent}
               onCheckedChange={(checked) => setConsent(checked === true)}
             />
-            <FieldLabel>
+            <FieldLabel htmlFor="contact-consent">
               Autorizo mostrar este contacto solo a usuarios que hayan iniciado sesión.
             </FieldLabel>
           </Field>
         </FieldGroup>
       </FieldSet>
-      <div className="rounded-xl border bg-muted/35 p-4 text-sm leading-6">
-        <div className="flex gap-3">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-700" />
-          <p>
-            <strong>Antes de publicar:</strong> no incluyas números de documento, historias
-            clínicas, información bancaria ni imágenes que pongan a alguien en riesgo.
-          </p>
-        </div>
-      </div>
+      <Alert>
+        <AlertTriangle className="text-amber-700" />
+        <AlertTitle>Antes de publicar</AlertTitle>
+        <AlertDescription>
+          No incluyas números de documento, historias clínicas, información bancaria ni imágenes que
+          pongan a alguien en riesgo.
+        </AlertDescription>
+      </Alert>
       {errors.length > 0 && (
         <FieldError>
           <ul className="list-disc pl-5">
@@ -342,7 +346,8 @@ export function PublicationForm() {
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button type="submit" size="lg" disabled={mutation.isPending || Boolean(createdId)}>
-          {mutation.isPending && <Loader2 className="animate-spin" />}Publicar información
+          {mutation.isPending && <Spinner data-icon="inline-start" />}
+          Publicar información
         </Button>
         <Button variant="ghost" render={<Link href="/buscar" />}>
           Cancelar
@@ -463,8 +468,12 @@ function CaseFields({
         <DateTimePicker id="occurred-at" value={occurredAt} onChange={setOccurredAt} required />
       </Field>
       <Field orientation="horizontal">
-        <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
-        <FieldLabel>
+        <Checkbox
+          id="publication-consent"
+          checked={consent}
+          onCheckedChange={(checked) => setConsent(checked === true)}
+        />
+        <FieldLabel htmlFor="publication-consent">
           Confirmo que tengo autorización o una razón legítima para publicar esta información.
         </FieldLabel>
       </Field>
@@ -508,8 +517,9 @@ function AidFields({
           </ToggleGroup>
         </Field>
         <Field>
-          <FieldLabel>Categoría</FieldLabel>
+          <FieldLabel htmlFor="aid-category">Categoría</FieldLabel>
           <FilterSelect
+            id="aid-category"
             value={category}
             onChange={setCategory}
             label="Selecciona"
@@ -538,8 +548,9 @@ function ResourceFields({
   return (
     <>
       <Field>
-        <FieldLabel>Tipo de lugar</FieldLabel>
+        <FieldLabel htmlFor="resource-type">Tipo de lugar</FieldLabel>
         <FilterSelect
+          id="resource-type"
           value={resourceType}
           onChange={setResourceType}
           label="Selecciona"

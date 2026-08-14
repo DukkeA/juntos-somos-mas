@@ -8,7 +8,6 @@ import {
   Clock3,
   ExternalLink,
   Flag,
-  Loader2,
   LockKeyhole,
   MapPin,
   MessageSquareText,
@@ -34,6 +33,8 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { SensitiveImage } from '@/components/sensitive-image';
 
 type Note = { id: string; body: string; createdAt: string; author: { publicAlias: string } };
@@ -206,19 +207,24 @@ export function PublicationDetail({ id }: { id: string }) {
                 }}
                 className="flex flex-col gap-3"
               >
-                <Textarea
-                  name="body"
-                  required
-                  minLength={2}
-                  maxLength={500}
-                  placeholder="Comparte una actualización verificable..."
-                />
+                <Field>
+                  <FieldLabel htmlFor="community-note">Nueva nota</FieldLabel>
+                  <Textarea
+                    id="community-note"
+                    name="body"
+                    required
+                    minLength={2}
+                    maxLength={500}
+                    placeholder="Comparte una actualización verificable..."
+                  />
+                </Field>
                 <Button
                   type="submit"
                   variant="outline"
                   className="self-end"
                   disabled={noteMutation.isPending}
                 >
+                  {noteMutation.isPending && <Spinner data-icon="inline-start" />}
                   Publicar nota
                 </Button>
               </form>
@@ -286,9 +292,9 @@ export function PublicationDetail({ id }: { id: string }) {
                   disabled={contactMutation.isPending}
                 >
                   {contactMutation.isPending ? (
-                    <Loader2 className="animate-spin" />
+                    <Spinner data-icon="inline-start" />
                   ) : (
-                    <LockKeyhole />
+                    <LockKeyhole data-icon="inline-start" />
                   )}
                   Ver contacto
                 </Button>
@@ -327,7 +333,12 @@ export function PublicationDetail({ id }: { id: string }) {
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="destructive" onClick={() => reportMutation.mutate()}>
+                <Button
+                  variant="destructive"
+                  disabled={reportMutation.isPending}
+                  onClick={() => reportMutation.mutate()}
+                >
+                  {reportMutation.isPending && <Spinner data-icon="inline-start" />}
                   Enviar reporte
                 </Button>
               </DialogFooter>

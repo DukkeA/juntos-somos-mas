@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/attachment';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
 export type ImageAttachment = {
@@ -107,7 +108,7 @@ export function ImageAttachmentPicker({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <input
         id={inputId}
         type="file"
@@ -125,16 +126,12 @@ export function ImageAttachmentPicker({
         disabled={value.length >= maxFiles}
         render={<label htmlFor={inputId} />}
       >
-        <Paperclip /> Adjuntar {maxFiles > 1 ? 'imágenes' : 'imagen'}
+        <Paperclip data-icon="inline-start" /> Adjuntar {maxFiles > 1 ? 'imágenes' : 'imagen'}
       </Button>
       <p className="text-xs text-muted-foreground">
         JPEG, PNG o WebP. Máximo 5 MB por imagen y {maxFiles} en esta publicación.
       </p>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       {value.length > 0 && (
         <AttachmentGroup className="flex-col overflow-visible">
           {value.map((item, index) => {
@@ -144,22 +141,27 @@ export function ImageAttachmentPicker({
                 <AttachmentMedia variant="image" className="size-16">
                   <Image src={item.previewUrl} alt="" fill unoptimized className="object-cover" />
                 </AttachmentMedia>
-                <AttachmentContent className="space-y-2 py-2">
+                <AttachmentContent className="flex flex-col gap-2 py-2">
                   <div>
                     <AttachmentTitle>{item.file.name}</AttachmentTitle>
                     <AttachmentDescription>
                       Imagen {index + 1} · {(item.file.size / 1024 / 1024).toFixed(1)} MB
                     </AttachmentDescription>
                   </div>
-                  <Input
-                    value={item.altText}
-                    onChange={(event) => update(item.id, { altText: event.target.value })}
-                    maxLength={240}
-                    placeholder="Describe la imagen para accesibilidad"
-                    aria-label={`Descripción de ${item.file.name}`}
-                    className="h-8"
-                  />
-                  <label htmlFor={sensitiveId} className="flex items-center gap-2 text-xs">
+                  <Field className="gap-1.5">
+                    <FieldLabel htmlFor={`${inputId}-${item.id}-alt`} className="sr-only">
+                      Descripción de {item.file.name}
+                    </FieldLabel>
+                    <Input
+                      id={`${inputId}-${item.id}-alt`}
+                      value={item.altText}
+                      onChange={(event) => update(item.id, { altText: event.target.value })}
+                      maxLength={240}
+                      placeholder="Describe la imagen para accesibilidad"
+                      className="h-8"
+                    />
+                  </Field>
+                  <Field orientation="horizontal" className="gap-2 text-xs">
                     <Checkbox
                       id={sensitiveId}
                       checked={item.isSensitive}
@@ -167,8 +169,10 @@ export function ImageAttachmentPicker({
                         update(item.id, { isSensitive: checked === true })
                       }
                     />
-                    Difuminar por contenido sensible
-                  </label>
+                    <FieldLabel htmlFor={sensitiveId} className="text-xs">
+                      Difuminar por contenido sensible
+                    </FieldLabel>
+                  </Field>
                 </AttachmentContent>
                 <AttachmentActions>
                   <AttachmentAction

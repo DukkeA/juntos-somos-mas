@@ -14,16 +14,18 @@ export function FilterSelect({
   onChange,
   label,
   options,
+  id,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   options: Array<{ value: string; label: string }>;
+  id?: string;
 }) {
   const selectedLabel = options.find((option) => option.value === value)?.label;
   return (
     <Select value={value || null} onValueChange={(next) => onChange(next ?? '')}>
-      <SelectTrigger className="mt-2 w-full bg-background">
+      <SelectTrigger id={id} className="w-full bg-background">
         <SelectValue placeholder={label}>{selectedLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent>

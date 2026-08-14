@@ -3,21 +3,30 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, CheckCircle2, Loader2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Archive, CheckCircle2, Pencil, Plus } from 'lucide-react';
 import type { PublicationSummary } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
+import { DeleteConfirmation } from '@/components/delete-confirmation';
+import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Spinner } from '@/components/ui/spinner';
 import { SensitiveImage } from '@/components/sensitive-image';
 
 export function MyPublications() {
   const client = useQueryClient();
-  const [sensitiveUploads, setSensitiveUploads] = useState<Record<string, boolean>>({});
+  const [pendingUploads, setPendingUploads] = useState<Record<string, ImageAttachment[]>>({});
   const query = useQuery({
     queryKey: ['my-publications'],
     queryFn: () => apiFetch<PublicationSummary[]>('/publications/me'),
@@ -46,24 +55,31 @@ export function MyPublications() {
     );
   if (query.isError)
     return (
-      <div className="rounded-xl border border-dashed p-8 text-center">
-        <p className="font-bold">No pudimos cargar tus publicaciones.</p>
-        <Button className="mt-4" variant="outline" onClick={() => query.refetch()}>
-          Reintentar
-        </Button>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>No pudimos cargar tus publicaciones</EmptyTitle>
+          <EmptyDescription>Revisa tu conexión e inténtalo de nuevo.</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" onClick={() => query.refetch()}>
+            Reintentar
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   if (!query.data.length)
     return (
-      <div className="rounded-xl border border-dashed p-10 text-center">
-        <p className="font-bold">Aún no has publicado información.</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Comparte una búsqueda, una ayuda o un lugar de apoyo.
-        </p>
-        <Button className="mt-5" render={<Link href="/publicar" />}>
-          <Plus /> Crear publicación
-        </Button>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>Aún no has publicado información</EmptyTitle>
+          <EmptyDescription>Comparte una búsqueda, una ayuda o un lugar de apoyo.</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button render={<Link href="/publicar" />}>
+            <Plus data-icon="inline-start" /> Crear publicación
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -99,35 +115,41 @@ export function MyPublications() {
             <p className="mt-3 text-xs text-muted-foreground">
               Actualizada {relativeDate(item.lastActivityAt)}
             </p>
-            <form
-              className="mt-4 flex items-center gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const form = new FormData(event.currentTarget);
-                form.set('isSensitive', String(Boolean(sensitiveUploads[item.id])));
-                upload.mutate({ id: item.id, body: form });
-                event.currentTarget.reset();
-                setSensitiveUploads((current) => ({ ...current, [item.id]: false }));
-              }}
-            >
-              <Input name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
-              <input type="hidden" name="altText" value={`Imagen de ${item.title}`} />
-              <Button type="submit" size="icon" variant="outline" aria-label="Subir imagen">
-                <Upload />
-              </Button>
-            </form>
-            <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-              <Checkbox
-                checked={Boolean(sensitiveUploads[item.id])}
-                onCheckedChange={(checked) =>
-                  setSensitiveUploads((current) => ({
-                    ...current,
-                    [item.id]: checked === true,
-                  }))
+            <Field className="mt-5">
+              <FieldLabel>Añadir una imagen</FieldLabel>
+              <ImageAttachmentPicker
+                value={pendingUploads[item.id] ?? []}
+                onChange={(images) =>
+                  setPendingUploads((current) => ({ ...current, [item.id]: images }))
                 }
+                maxFiles={1}
               />
-              Difuminar esta imagen por contenido sensible
-            </label>
+              {(pendingUploads[item.id]?.length ?? 0) > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={upload.isPending}
+                  onClick={() => {
+                    const image = pendingUploads[item.id]?.[0];
+                    if (!image) return;
+                    const body = new FormData();
+                    body.append('file', image.file);
+                    body.append('altText', image.altText || `Imagen de ${item.title}`);
+                    body.append('isSensitive', String(image.isSensitive));
+                    upload.mutate(
+                      { id: item.id, body },
+                      {
+                        onSuccess: () =>
+                          setPendingUploads((current) => ({ ...current, [item.id]: [] })),
+                      },
+                    );
+                  }}
+                >
+                  {upload.isPending && <Spinner data-icon="inline-start" />}
+                  Subir imagen
+                </Button>
+              )}
+            </Field>
           </CardContent>
           <CardFooter className="mt-auto flex flex-wrap gap-2">
             <Button
@@ -135,7 +157,7 @@ export function MyPublications() {
               variant="outline"
               render={<Link href={`/publicaciones/${item.id}/editar`} />}
             >
-              <Pencil /> Editar
+              <Pencil data-icon="inline-start" /> Editar
             </Button>
             {item.lifecycle === 'ACTIVE' && (
               <Button
@@ -143,7 +165,7 @@ export function MyPublications() {
                 variant="outline"
                 onClick={() => action.mutate({ id: item.id, type: 'RESOLVED' })}
               >
-                <CheckCircle2 /> Marcar resuelta
+                <CheckCircle2 data-icon="inline-start" /> Marcar resuelta
               </Button>
             )}
             <Button
@@ -151,19 +173,15 @@ export function MyPublications() {
               variant="ghost"
               onClick={() => action.mutate({ id: item.id, type: 'ARCHIVED' })}
             >
-              <Archive /> Archivar
+              <Archive data-icon="inline-start" /> Archivar
             </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => {
-                if (window.confirm('¿Eliminar esta publicación? Esta acción no se puede deshacer.'))
-                  action.mutate({ id: item.id, type: 'DELETE' });
-              }}
-            >
-              <Trash2 /> Eliminar
-            </Button>
-            {(action.isPending || upload.isPending) && <Loader2 className="size-4 animate-spin" />}
+            <DeleteConfirmation
+              title="¿Eliminar esta publicación?"
+              description="La publicación y sus imágenes se eliminarán de forma permanente. Esta acción no se puede deshacer."
+              pending={action.isPending}
+              onConfirm={() => action.mutate({ id: item.id, type: 'DELETE' })}
+            />
+            {action.isPending && <Spinner />}
           </CardFooter>
         </Card>
       ))}

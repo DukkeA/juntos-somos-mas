@@ -12,6 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FilterSelect } from '@/components/filter-select';
 import { PublicationCard } from '@/components/publication-card';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Sheet,
@@ -43,24 +51,28 @@ const emptyFilters: Filters = {
 function FilterFields({
   draft,
   update,
+  idPrefix,
 }: {
   draft: Filters;
   update: (key: keyof Filters) => (value: string) => void;
+  idPrefix: string;
 }) {
   return (
-    <div className="space-y-4">
-      <label className="block text-sm font-medium">
-        Palabra o nombre
+    <FieldGroup className="gap-4">
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-query`}>Palabra o nombre</FieldLabel>
         <Input
+          id={`${idPrefix}-query`}
           value={draft.q}
           onChange={(event) => update('q')(event.target.value)}
           placeholder="Ej. Laura, perro café..."
-          className="mt-2 bg-background"
+          className="bg-background"
         />
-      </label>
-      <label className="block text-sm font-medium">
-        Tipo de publicación
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-kind`}>Tipo de publicación</FieldLabel>
         <FilterSelect
+          id={`${idPrefix}-kind`}
           value={draft.kind}
           onChange={update('kind')}
           label="Todos los tipos"
@@ -70,12 +82,13 @@ function FilterFields({
             { value: 'RESOURCE', label: 'Lugares de apoyo' },
           ]}
         />
-      </label>
+      </Field>
       {draft.kind === 'CASE' && (
         <>
-          <label className="block text-sm font-medium">
-            Buscas
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-subject`}>Buscas</FieldLabel>
             <FilterSelect
+              id={`${idPrefix}-subject`}
               value={draft.subjectType}
               onChange={update('subjectType')}
               label="Persona o mascota"
@@ -84,10 +97,11 @@ function FilterFields({
                 { value: 'PET', label: 'Mascota' },
               ]}
             />
-          </label>
-          <label className="block text-sm font-medium">
-            Situación
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-case`}>Situación</FieldLabel>
             <FilterSelect
+              id={`${idPrefix}-case`}
               value={draft.caseType}
               onChange={update('caseType')}
               label="Cualquiera"
@@ -96,13 +110,14 @@ function FilterFields({
                 { value: 'FOUND', label: 'Encontrada' },
               ]}
             />
-          </label>
+          </Field>
         </>
       )}
       {draft.kind === 'AID' && (
-        <label className="block text-sm font-medium">
-          Dirección de la ayuda
+        <Field>
+          <FieldLabel htmlFor={`${idPrefix}-aid-direction`}>Dirección de la ayuda</FieldLabel>
           <FilterSelect
+            id={`${idPrefix}-aid-direction`}
             value={draft.aidDirection}
             onChange={update('aidDirection')}
             label="Ofertas y solicitudes"
@@ -111,11 +126,12 @@ function FilterFields({
               { value: 'REQUEST', label: 'Solicita ayuda' },
             ]}
           />
-        </label>
+        </Field>
       )}
-      <label className="block text-sm font-medium">
-        Departamento
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-department`}>Departamento</FieldLabel>
         <FilterSelect
+          id={`${idPrefix}-department`}
           value={draft.departmentCode}
           onChange={update('departmentCode')}
           label="Todo Colombia"
@@ -124,8 +140,8 @@ function FilterFields({
             label: department.name,
           }))}
         />
-      </label>
-    </div>
+      </Field>
+    </FieldGroup>
   );
 }
 
@@ -183,7 +199,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
           Filtrar resultados
         </div>
         <form className="mt-5" onSubmit={submitFilters}>
-          <FilterFields draft={draft} update={update} />
+          <FilterFields draft={draft} update={update} idPrefix="desktop-filter" />
           <div className="mt-5 grid gap-2">
             <Button type="submit">
               <Search data-icon="inline-start" />
@@ -203,19 +219,21 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
         </h2>
 
         <form className="mb-3 flex gap-2 lg:hidden" onSubmit={submitFilters} role="search">
-          <label htmlFor="mobile-search" className="sr-only">
-            Palabra o nombre
-          </label>
-          <Input
-            id="mobile-search"
-            type="search"
-            value={draft.q}
-            onChange={(event) => update('q')(event.target.value)}
-            placeholder="Nombre, lugar o ayuda"
-          />
-          <Button type="submit" size="icon" aria-label="Buscar">
-            <Search />
-          </Button>
+          <Field orientation="horizontal" className="gap-2">
+            <FieldLabel htmlFor="mobile-search" className="sr-only">
+              Palabra o nombre
+            </FieldLabel>
+            <Input
+              id="mobile-search"
+              type="search"
+              value={draft.q}
+              onChange={(event) => update('q')(event.target.value)}
+              placeholder="Nombre, lugar o ayuda"
+            />
+            <Button type="submit" size="icon" aria-label="Buscar">
+              <Search />
+            </Button>
+          </Field>
         </form>
 
         <div className="mb-5 flex min-h-11 items-center justify-between gap-3">
@@ -240,7 +258,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
                 <SheetDescription>Ajusta solo los datos que ayuden a precisar.</SheetDescription>
               </SheetHeader>
               <form className="px-4 pb-6" onSubmit={submitFilters}>
-                <FilterFields draft={draft} update={update} />
+                <FilterFields draft={draft} update={update} idPrefix="sheet-filter" />
                 <div className="sticky bottom-0 mt-6 grid gap-2 border-t bg-popover pt-4 sm:grid-cols-2">
                   <Button type="submit">
                     <Search data-icon="inline-start" />
@@ -263,22 +281,26 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
             ))}
           </div>
         ) : query.isError ? (
-          <div className="rounded-xl border border-dashed p-8 text-center sm:p-10">
-            <p className="font-bold">No pudimos consultar la red.</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Revisa tu conexión e intenta de nuevo.
-            </p>
-            <Button variant="outline" className="mt-5" onClick={() => query.refetch()}>
-              Reintentar
-            </Button>
-          </div>
+          <Empty className="border sm:p-10">
+            <EmptyHeader>
+              <EmptyTitle>No pudimos consultar la red</EmptyTitle>
+              <EmptyDescription>Revisa tu conexión e intenta de nuevo.</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" onClick={() => query.refetch()}>
+                Reintentar
+              </Button>
+            </EmptyContent>
+          </Empty>
         ) : !query.data.items.length ? (
-          <div className="rounded-xl border border-dashed p-8 text-center sm:p-10">
-            <p className="font-bold">No encontramos coincidencias.</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Amplía la búsqueda o comparte la información que falta.
-            </p>
-            <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+          <Empty className="border sm:p-10">
+            <EmptyHeader>
+              <EmptyTitle>No encontramos coincidencias</EmptyTitle>
+              <EmptyDescription>
+                Amplía la búsqueda o comparte la información que falta.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent className="sm:flex-row">
               {activeFilterCount > 0 && (
                 <Button variant="outline" onClick={reset}>
                   <RotateCcw data-icon="inline-start" />
@@ -289,8 +311,8 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
                 <Plus data-icon="inline-start" />
                 Crear publicación
               </Button>
-            </div>
-          </div>
+            </EmptyContent>
+          </Empty>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {query.data.items.map((item) => (

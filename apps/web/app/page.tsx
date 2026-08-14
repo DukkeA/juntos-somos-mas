@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { EyeOff, Plus, RefreshCw, Search, SearchCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { LatestPublications } from '@/components/latest-publications';
 import { AnnouncementCarousel } from '@/components/announcement-carousel';
 
@@ -39,22 +40,22 @@ export default function Home() {
           </div>
 
           <form action="/buscar" className="mt-8 max-w-3xl" role="search">
-            <label htmlFor="home-search" className="text-sm font-semibold">
-              ¿Qué necesitas encontrar?
-            </label>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-              <Input
-                id="home-search"
-                name="q"
-                type="search"
-                className="bg-background"
-                placeholder="Nombre, mascota, municipio o tipo de ayuda"
-              />
-              <Button type="submit" className="sm:min-w-32">
-                <Search data-icon="inline-start" />
-                Buscar
-              </Button>
-            </div>
+            <Field>
+              <FieldLabel htmlFor="home-search">¿Qué necesitas encontrar?</FieldLabel>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Input
+                  id="home-search"
+                  name="q"
+                  type="search"
+                  className="bg-background"
+                  placeholder="Nombre, mascota, municipio o tipo de ayuda"
+                />
+                <Button type="submit" className="sm:min-w-32">
+                  <Search data-icon="inline-start" />
+                  Buscar
+                </Button>
+              </div>
+            </Field>
           </form>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
