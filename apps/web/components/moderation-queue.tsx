@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { apiFetch } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 type QueueItem = {
   id: string;
@@ -16,16 +16,16 @@ type QueueItem = {
 export function ModerationQueue() {
   const client = useQueryClient();
   const queue = useQuery({
-    queryKey: ["moderation-queue"],
-    queryFn: () => apiFetch<QueueItem[]>("/moderation/queue"),
+    queryKey: ['moderation-queue'],
+    queryFn: () => apiFetch<QueueItem[]>('/moderation/queue'),
   });
   const action = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: "HIDE" | "RESTORE" }) =>
-      apiFetch(`/moderation/publications/${id}/${action === "HIDE" ? "hide" : "restore"}`, {
-        method: "POST",
-        body: JSON.stringify({ reason: "Revisión manual de moderación" }),
+    mutationFn: ({ id, action }: { id: string; action: 'HIDE' | 'RESTORE' }) =>
+      apiFetch(`/moderation/publications/${id}/${action === 'HIDE' ? 'hide' : 'restore'}`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Revisión manual de moderación' }),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["moderation-queue"] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['moderation-queue'] }),
   });
   if (queue.isPending) return <p className="text-muted-foreground">Cargando cola...</p>;
   if (queue.isError)
@@ -60,7 +60,7 @@ export function ModerationQueue() {
               {item.reports.map((report) => (
                 <li key={report.id}>
                   {report.reason}
-                  {report.details ? `: ${report.details}` : ""}
+                  {report.details ? `: ${report.details}` : ''}
                 </li>
               ))}
             </ul>
@@ -68,13 +68,13 @@ export function ModerationQueue() {
           <CardFooter className="gap-2">
             <Button
               variant="destructive"
-              onClick={() => action.mutate({ id: item.id, action: "HIDE" })}
+              onClick={() => action.mutate({ id: item.id, action: 'HIDE' })}
             >
               <EyeOff /> Ocultar
             </Button>
             <Button
               variant="outline"
-              onClick={() => action.mutate({ id: item.id, action: "RESTORE" })}
+              onClick={() => action.mutate({ id: item.id, action: 'RESTORE' })}
             >
               <Eye /> Mantener visible
             </Button>

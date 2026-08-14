@@ -1,14 +1,14 @@
-import Link from "next/link";
-import { Building2, HandHeart, PawPrint, Search, ShieldCheck, UserRoundSearch } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { LatestPublications } from "@/components/latest-publications";
+import Link from 'next/link';
+import { Building2, HandHeart, PawPrint, Search, ShieldCheck, UserRoundSearch } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { LatestPublications } from '@/components/latest-publications';
 
 export default function Home() {
   const shortcuts = [
-    [UserRoundSearch, "Buscar persona", "/buscar?kind=CASE&subjectType=PERSON"],
-    [PawPrint, "Buscar mascota", "/buscar?kind=CASE&subjectType=PET"],
-    [HandHeart, "Ayudas", "/buscar?kind=AID"],
-    [Building2, "Lugares de apoyo", "/buscar?kind=RESOURCE"],
+    [UserRoundSearch, 'Buscar persona', '/buscar?kind=CASE&subjectType=PERSON'],
+    [PawPrint, 'Buscar mascota', '/buscar?kind=CASE&subjectType=PET'],
+    [HandHeart, 'Ayudas', '/buscar?kind=AID'],
+    [Building2, 'Lugares de apoyo', '/buscar?kind=RESOURCE'],
   ] as const;
   return (
     <>
@@ -80,19 +80,19 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-7 px-4 py-12 sm:px-6 md:grid-cols-3">
           {[
             [
-              "01",
-              "Busca antes de publicar",
-              "Evita duplicados y encuentra actualizaciones más rápido.",
+              '01',
+              'Busca antes de publicar',
+              'Evita duplicados y encuentra actualizaciones más rápido.',
             ],
             [
-              "02",
-              "Protege datos sensibles",
-              "No publiques documentos, historias clínicas ni ubicaciones exactas de personas encontradas.",
+              '02',
+              'Protege datos sensibles',
+              'No publiques documentos, historias clínicas ni ubicaciones exactas de personas encontradas.',
             ],
             [
-              "03",
-              "Actualiza el estado",
-              "Marca como resuelto cuando la ayuda o la búsqueda termine.",
+              '03',
+              'Actualiza el estado',
+              'Marca como resuelto cuando la ayuda o la búsqueda termine.',
             ],
           ].map(([n, t, d]) => (
             <div key={n} className="border-t border-primary/30 pt-5">

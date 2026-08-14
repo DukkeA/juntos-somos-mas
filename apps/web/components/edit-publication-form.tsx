@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import type { PublicationDetail } from "@juntos/shared";
-import { apiFetch } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import type { PublicationDetail } from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 
 export function EditPublicationForm({ id }: { id: string }) {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const query = useQuery({
-    queryKey: ["publication", id],
+    queryKey: ['publication', id],
     queryFn: () => apiFetch<PublicationDetail>(`/publications/${id}`),
   });
   const mutation = useMutation({
     mutationFn: (payload: object) =>
-      apiFetch(`/publications/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
+      apiFetch(`/publications/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
     onSuccess: () => router.push(`/publicaciones/${id}`),
     onError: (e: Error) => setError(e.message),
   });
@@ -35,13 +35,13 @@ export function EditPublicationForm({ id }: { id: string }) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         mutation.mutate({
-          title: String(form.get("title")),
-          summary: String(form.get("summary")),
+          title: String(form.get('title')),
+          summary: String(form.get('summary')),
           location: {
-            neighborhood: String(form.get("neighborhood")),
-            address: String(form.get("address")),
-            directions: String(form.get("directions")),
-            googleMapsUrl: String(form.get("googleMapsUrl")),
+            neighborhood: String(form.get('neighborhood')),
+            address: String(form.get('address')),
+            directions: String(form.get('directions')),
+            googleMapsUrl: String(form.get('googleMapsUrl')),
           },
         });
       }}
@@ -77,7 +77,7 @@ export function EditPublicationForm({ id }: { id: string }) {
             <Input
               id="neighborhood"
               name="neighborhood"
-              defaultValue={item.neighborhood ?? ""}
+              defaultValue={item.neighborhood ?? ''}
               className="h-10 rounded-xl"
             />
           </Field>
@@ -86,7 +86,7 @@ export function EditPublicationForm({ id }: { id: string }) {
             <Input
               id="address"
               name="address"
-              defaultValue={item.address ?? ""}
+              defaultValue={item.address ?? ''}
               className="h-10 rounded-xl"
             />
           </Field>
@@ -97,7 +97,7 @@ export function EditPublicationForm({ id }: { id: string }) {
             id="directions"
             name="directions"
             defaultValue={
-              (item as PublicationDetail & { directions?: string | null }).directions ?? ""
+              (item as PublicationDetail & { directions?: string | null }).directions ?? ''
             }
             rows={3}
           />
@@ -108,7 +108,7 @@ export function EditPublicationForm({ id }: { id: string }) {
             id="googleMapsUrl"
             name="googleMapsUrl"
             type="url"
-            defaultValue={item.googleMapsUrl ?? ""}
+            defaultValue={item.googleMapsUrl ?? ''}
             className="h-10 rounded-xl"
           />
         </Field>

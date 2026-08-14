@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import {
   aidCategories,
   colombiaDepartments,
   createPublicationSchema,
   resourceTypes,
   type CreatePublicationInput,
-} from "@juntos/shared";
-import { apiFetch } from "@/lib/api";
-import { labelFor } from "@/lib/labels";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+} from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { labelFor } from '@/lib/labels';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
   FieldDescription,
@@ -23,30 +23,30 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { FilterSelect } from "@/components/filter-select";
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { FilterSelect } from '@/components/filter-select';
 
-type Kind = "CASE" | "AID" | "RESOURCE";
-const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+type Kind = 'CASE' | 'AID' | 'RESOURCE';
+const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
 
 export function PublicationForm() {
   const router = useRouter();
-  const [kind, setKind] = useState<Kind>("CASE");
-  const [subjectType, setSubjectType] = useState("PERSON");
-  const [caseType, setCaseType] = useState("MISSING");
-  const [aidDirection, setAidDirection] = useState("OFFER");
-  const [aidCategory, setAidCategory] = useState("WATER");
-  const [resourceType, setResourceType] = useState("COLLECTION_CENTER");
-  const [departmentCode, setDepartmentCode] = useState("11");
+  const [kind, setKind] = useState<Kind>('CASE');
+  const [subjectType, setSubjectType] = useState('PERSON');
+  const [caseType, setCaseType] = useState('MISSING');
+  const [aidDirection, setAidDirection] = useState('OFFER');
+  const [aidCategory, setAidCategory] = useState('WATER');
+  const [resourceType, setResourceType] = useState('COLLECTION_CENTER');
+  const [departmentCode, setDepartmentCode] = useState('11');
   const [whatsapp, setWhatsapp] = useState(true);
   const [consent, setConsent] = useState(false);
   const [publicationConsent, setPublicationConsent] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const mutation = useMutation({
     mutationFn: (payload: CreatePublicationInput) =>
-      apiFetch<{ id: string }>("/publications", { method: "POST", body: JSON.stringify(payload) }),
+      apiFetch<{ id: string }>('/publications', { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: (data) => router.push(`/publicaciones/${data.id}`),
     onError: (error: Error) => setErrors([error.message]),
   });
@@ -55,67 +55,67 @@ export function PublicationForm() {
     setErrors([]);
     const form = new FormData(event.currentTarget);
     const department = colombiaDepartments.find((item) => item.code === departmentCode)!;
-    const municipalityName = text(form, "municipalityName");
+    const municipalityName = text(form, 'municipalityName');
     const location = {
       departmentCode,
       departmentName: department.name,
       municipalityCode: `${departmentCode}-${municipalityName
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
         .slice(0, 50)}`,
       municipalityName,
-      neighborhood: text(form, "neighborhood"),
-      address: text(form, "address"),
-      directions: text(form, "directions"),
-      googleMapsUrl: text(form, "googleMapsUrl"),
+      neighborhood: text(form, 'neighborhood'),
+      address: text(form, 'address'),
+      directions: text(form, 'directions'),
+      googleMapsUrl: text(form, 'googleMapsUrl'),
       visibility:
-        kind === "RESOURCE" || (kind === "CASE" && caseType === "MISSING")
-          ? "PUBLIC"
-          : "AUTHENTICATED",
+        kind === 'RESOURCE' || (kind === 'CASE' && caseType === 'MISSING')
+          ? 'PUBLIC'
+          : 'AUTHENTICATED',
     } as const;
     const base = {
       kind,
-      title: text(form, "title"),
-      summary: text(form, "summary"),
+      title: text(form, 'title'),
+      summary: text(form, 'summary'),
       location,
-      contactName: text(form, "contactName"),
-      contactPhone: text(form, "contactPhone"),
+      contactName: text(form, 'contactName'),
+      contactPhone: text(form, 'contactPhone'),
       contactAllowsWhatsapp: whatsapp,
       contactConsent: consent,
     };
     const payload =
-      kind === "CASE"
+      kind === 'CASE'
         ? {
             ...base,
             kind,
             case: {
               subjectType,
               caseType,
-              displayName: text(form, "displayName"),
-              approximateAge: text(form, "approximateAge")
-                ? Number(text(form, "approximateAge"))
+              displayName: text(form, 'displayName'),
+              approximateAge: text(form, 'approximateAge')
+                ? Number(text(form, 'approximateAge'))
                 : undefined,
-              description: text(form, "description"),
-              distinguishingFeatures: text(form, "distinguishingFeatures"),
-              clothing: text(form, "clothing"),
-              species: text(form, "species"),
-              breed: text(form, "breed"),
-              color: text(form, "color"),
-              occurredAt: new Date(text(form, "occurredAt")).toISOString(),
+              description: text(form, 'description'),
+              distinguishingFeatures: text(form, 'distinguishingFeatures'),
+              clothing: text(form, 'clothing'),
+              species: text(form, 'species'),
+              breed: text(form, 'breed'),
+              color: text(form, 'color'),
+              occurredAt: new Date(text(form, 'occurredAt')).toISOString(),
               publicationConsent,
             },
           }
-        : kind === "AID"
+        : kind === 'AID'
           ? {
               ...base,
               kind,
               aid: {
                 direction: aidDirection,
                 category: aidCategory,
-                availability: text(form, "availability"),
-                expiresAt: new Date(text(form, "expiresAt")).toISOString(),
+                availability: text(form, 'availability'),
+                expiresAt: new Date(text(form, 'expiresAt')).toISOString(),
               },
             }
           : {
@@ -123,10 +123,10 @@ export function PublicationForm() {
               kind,
               resource: {
                 resourceType,
-                openingHours: text(form, "openingHours"),
-                requirements: text(form, "requirements"),
-                sourceType: "COMMUNITY" as const,
-                sourceUrl: text(form, "sourceUrl"),
+                openingHours: text(form, 'openingHours'),
+                requirements: text(form, 'requirements'),
+                sourceType: 'COMMUNITY' as const,
+                sourceUrl: text(form, 'sourceUrl'),
               },
             };
     const parsed = createPublicationSchema.safeParse(payload);
@@ -143,15 +143,15 @@ export function PublicationForm() {
         <div className="grid gap-3 sm:grid-cols-3">
           {(
             [
-              ["CASE", "Persona o mascota"],
-              ["AID", "Ayuda"],
-              ["RESOURCE", "Lugar de apoyo"],
+              ['CASE', 'Persona o mascota'],
+              ['AID', 'Ayuda'],
+              ['RESOURCE', 'Lugar de apoyo'],
             ] as const
           ).map(([value, label]) => (
             <Button
               key={value}
               type="button"
-              variant={kind === value ? "default" : "outline"}
+              variant={kind === value ? 'default' : 'outline'}
               className="h-11"
               onClick={() => setKind(value)}
             >
@@ -172,11 +172,11 @@ export function PublicationForm() {
               minLength={5}
               maxLength={120}
               placeholder={
-                kind === "CASE"
-                  ? "Ej. Buscamos a María Fernanda"
-                  : kind === "AID"
-                    ? "Ej. Ofrezco transporte hacia Pereira"
-                    : "Ej. Centro de acopio abierto"
+                kind === 'CASE'
+                  ? 'Ej. Buscamos a María Fernanda'
+                  : kind === 'AID'
+                    ? 'Ej. Ofrezco transporte hacia Pereira'
+                    : 'Ej. Centro de acopio abierto'
               }
               className="h-10 rounded-xl"
             />
@@ -194,7 +194,7 @@ export function PublicationForm() {
               placeholder="Incluye información clara que ayude a tomar acción."
             />
           </Field>
-          {kind === "CASE" && (
+          {kind === 'CASE' && (
             <CaseFields
               subjectType={subjectType}
               setSubjectType={setSubjectType}
@@ -204,7 +204,7 @@ export function PublicationForm() {
               setConsent={setPublicationConsent}
             />
           )}
-          {kind === "AID" && (
+          {kind === 'AID' && (
             <AidFields
               direction={aidDirection}
               setDirection={setAidDirection}
@@ -212,7 +212,7 @@ export function PublicationForm() {
               setCategory={setAidCategory}
             />
           )}
-          {kind === "RESOURCE" && (
+          {kind === 'RESOURCE' && (
             <ResourceFields resourceType={resourceType} setResourceType={setResourceType} />
           )}
         </FieldGroup>
@@ -303,7 +303,7 @@ function TextField({
   name,
   label,
   required,
-  type = "text",
+  type = 'text',
 }: {
   name: string;
   label: string;
@@ -342,8 +342,8 @@ function CaseFields({
             onChange={setSubjectType}
             label="Selecciona"
             options={[
-              { value: "PERSON", label: "Una persona" },
-              { value: "PET", label: "Una mascota" },
+              { value: 'PERSON', label: 'Una persona' },
+              { value: 'PET', label: 'Una mascota' },
             ]}
           />
         </Field>
@@ -354,14 +354,14 @@ function CaseFields({
             onChange={setCaseType}
             label="Selecciona"
             options={[
-              { value: "MISSING", label: "Está desaparecida" },
-              { value: "FOUND", label: "Fue encontrada" },
+              { value: 'MISSING', label: 'Está desaparecida' },
+              { value: 'FOUND', label: 'Fue encontrada' },
             ]}
           />
         </Field>
         <TextField
           name="displayName"
-          label={subjectType === "PERSON" ? "Nombre" : "Nombre de la mascota"}
+          label={subjectType === 'PERSON' ? 'Nombre' : 'Nombre de la mascota'}
           required
         />
         <TextField name="approximateAge" label="Edad aproximada" type="number" />
@@ -372,7 +372,7 @@ function CaseFields({
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="distinguishingFeatures" label="Señas particulares" />
-        {subjectType === "PERSON" ? (
+        {subjectType === 'PERSON' ? (
           <TextField name="clothing" label="Vestimenta" />
         ) : (
           <>
@@ -385,7 +385,7 @@ function CaseFields({
       <TextField
         name="occurredAt"
         label={
-          caseType === "MISSING" ? "Fecha y hora de desaparición" : "Fecha y hora del hallazgo"
+          caseType === 'MISSING' ? 'Fecha y hora de desaparición' : 'Fecha y hora del hallazgo'
         }
         required
         type="datetime-local"
@@ -420,8 +420,8 @@ function AidFields({
             onChange={setDirection}
             label="Selecciona"
             options={[
-              { value: "OFFER", label: "Ofrezco ayuda" },
-              { value: "REQUEST", label: "Solicito ayuda" },
+              { value: 'OFFER', label: 'Ofrezco ayuda' },
+              { value: 'REQUEST', label: 'Solicito ayuda' },
             ]}
           />
         </Field>

@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Seguridad y privacidad" };
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Seguridad y privacidad' };
 export default function SafetyPage() {
   return (
     <article className="prose-page">

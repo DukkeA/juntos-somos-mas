@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ListFilter, RotateCcw, Search } from "lucide-react";
-import type { PaginatedResponse, PublicationSummary } from "@juntos/shared";
-import { colombiaDepartments } from "@juntos/shared";
-import { apiFetch } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { FilterSelect } from "@/components/filter-select";
-import { PublicationCard } from "@/components/publication-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ListFilter, RotateCcw, Search } from 'lucide-react';
+import type { PaginatedResponse, PublicationSummary } from '@juntos/shared';
+import { colombiaDepartments } from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { FilterSelect } from '@/components/filter-select';
+import { PublicationCard } from '@/components/publication-card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type Filters = {
   q: string;
@@ -23,36 +23,36 @@ type Filters = {
 
 export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
   const [draft, setDraft] = useState<Filters>({
-    q: "",
-    kind: "",
-    subjectType: "",
-    caseType: "",
-    aidDirection: "",
-    departmentCode: "",
+    q: '',
+    kind: '',
+    subjectType: '',
+    caseType: '',
+    aidDirection: '',
+    departmentCode: '',
     ...initial,
   });
   const [filters, setFilters] = useState(draft);
   const queryString = useMemo(() => {
-    const params = new URLSearchParams({ pageSize: "24" });
+    const params = new URLSearchParams({ pageSize: '24' });
     Object.entries(filters).forEach(([key, value]) => {
       if (value) params.set(key, value);
     });
     return params.toString();
   }, [filters]);
   const query = useQuery({
-    queryKey: ["publications", queryString],
+    queryKey: ['publications', queryString],
     queryFn: () => apiFetch<PaginatedResponse<PublicationSummary>>(`/publications?${queryString}`),
   });
   const update = (key: keyof Filters) => (value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const reset = () => {
     const empty = {
-      q: "",
-      kind: "",
-      subjectType: "",
-      caseType: "",
-      aidDirection: "",
-      departmentCode: "",
+      q: '',
+      kind: '',
+      subjectType: '',
+      caseType: '',
+      aidDirection: '',
+      departmentCode: '',
     };
     setDraft(empty);
     setFilters(empty);
@@ -74,7 +74,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
             Palabra o nombre
             <Input
               value={draft.q}
-              onChange={(e) => update("q")(e.target.value)}
+              onChange={(e) => update('q')(e.target.value)}
               placeholder="Ej. Laura, perro café..."
               className="mt-2 h-10 rounded-xl bg-background"
             />
@@ -83,26 +83,26 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
             Tipo
             <FilterSelect
               value={draft.kind}
-              onChange={update("kind")}
+              onChange={update('kind')}
               label="Todos"
               options={[
-                { value: "CASE", label: "Personas y mascotas" },
-                { value: "AID", label: "Ayudas" },
-                { value: "RESOURCE", label: "Lugares de apoyo" },
+                { value: 'CASE', label: 'Personas y mascotas' },
+                { value: 'AID', label: 'Ayudas' },
+                { value: 'RESOURCE', label: 'Lugares de apoyo' },
               ]}
             />
           </label>
-          {draft.kind === "CASE" && (
+          {draft.kind === 'CASE' && (
             <>
               <label className="block text-sm font-medium">
                 Buscas
                 <FilterSelect
                   value={draft.subjectType}
-                  onChange={update("subjectType")}
+                  onChange={update('subjectType')}
                   label="Persona o mascota"
                   options={[
-                    { value: "PERSON", label: "Persona" },
-                    { value: "PET", label: "Mascota" },
+                    { value: 'PERSON', label: 'Persona' },
+                    { value: 'PET', label: 'Mascota' },
                   ]}
                 />
               </label>
@@ -110,26 +110,26 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
                 Situación
                 <FilterSelect
                   value={draft.caseType}
-                  onChange={update("caseType")}
+                  onChange={update('caseType')}
                   label="Cualquiera"
                   options={[
-                    { value: "MISSING", label: "Desaparecida" },
-                    { value: "FOUND", label: "Encontrada" },
+                    { value: 'MISSING', label: 'Desaparecida' },
+                    { value: 'FOUND', label: 'Encontrada' },
                   ]}
                 />
               </label>
             </>
           )}
-          {draft.kind === "AID" && (
+          {draft.kind === 'AID' && (
             <label className="block text-sm font-medium">
               Dirección
               <FilterSelect
                 value={draft.aidDirection}
-                onChange={update("aidDirection")}
+                onChange={update('aidDirection')}
                 label="Ofertas y solicitudes"
                 options={[
-                  { value: "OFFER", label: "Ofrece ayuda" },
-                  { value: "REQUEST", label: "Solicita ayuda" },
+                  { value: 'OFFER', label: 'Ofrece ayuda' },
+                  { value: 'REQUEST', label: 'Solicita ayuda' },
                 ]}
               />
             </label>
@@ -138,7 +138,7 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
             Departamento
             <FilterSelect
               value={draft.departmentCode}
-              onChange={update("departmentCode")}
+              onChange={update('departmentCode')}
               label="Todo Colombia"
               options={colombiaDepartments.map((d) => ({ value: d.code, label: d.name }))}
             />
@@ -155,10 +155,10 @@ export function SearchExplorer({ initial }: { initial: Partial<Filters> }) {
         <div className="mb-5 flex min-h-8 items-center justify-between">
           <p className="text-sm text-muted-foreground">
             {query.isPending
-              ? "Consultando información..."
+              ? 'Consultando información...'
               : query.isError
-                ? "Sin resultados disponibles"
-                : `${query.data.total} resultado${query.data.total === 1 ? "" : "s"}`}
+                ? 'Sin resultados disponibles'
+                : `${query.data.total} resultado${query.data.total === 1 ? '' : 's'}`}
           </p>
         </div>
         {query.isPending ? (

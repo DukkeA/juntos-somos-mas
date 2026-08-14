@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
-import { safeNextPath } from "@/lib/safe-next";
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { createClient } from '@/lib/supabase/client';
+import { safeNextPath } from '@/lib/safe-next';
 
-export function GoogleLoginButton({ next = "/mis-publicaciones" }: { next?: string }) {
+export function GoogleLoginButton({ next = '/mis-publicaciones' }: { next?: string }) {
   const [loading, setLoading] = useState(false);
   const signIn = async () => {
     setLoading(true);
     const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNextPath(next, "/mis-publicaciones"))}`;
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNextPath(next, '/mis-publicaciones'))}`;
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider: 'google',
       options: { redirectTo },
     });
     if (error) setLoading(false);

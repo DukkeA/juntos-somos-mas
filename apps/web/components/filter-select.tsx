@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Select,
@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 
 export function FilterSelect({
   value,
@@ -22,7 +22,7 @@ export function FilterSelect({
 }) {
   const selectedLabel = options.find((option) => option.value === value)?.label;
   return (
-    <Select value={value || null} onValueChange={(next) => onChange(next ?? "")}>
+    <Select value={value || null} onValueChange={(next) => onChange(next ?? '')}>
       <SelectTrigger className="h-10 w-full rounded-xl bg-background">
         <SelectValue placeholder={label}>{selectedLabel}</SelectValue>
       </SelectTrigger>

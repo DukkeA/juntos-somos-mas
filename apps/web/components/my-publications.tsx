@@ -1,36 +1,36 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, CheckCircle2, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
-import type { PublicationSummary } from "@juntos/shared";
-import { apiFetch } from "@/lib/api";
-import { labelFor, relativeDate } from "@/lib/labels";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
+import Link from 'next/link';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Archive, CheckCircle2, Loader2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import type { PublicationSummary } from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { labelFor, relativeDate } from '@/lib/labels';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
 
 export function MyPublications() {
   const client = useQueryClient();
   const query = useQuery({
-    queryKey: ["my-publications"],
-    queryFn: () => apiFetch<PublicationSummary[]>("/publications/me"),
+    queryKey: ['my-publications'],
+    queryFn: () => apiFetch<PublicationSummary[]>('/publications/me'),
   });
   const action = useMutation({
-    mutationFn: ({ id, type }: { id: string; type: "RESOLVED" | "ARCHIVED" | "DELETE" }) =>
-      type === "DELETE"
-        ? apiFetch(`/publications/${id}`, { method: "DELETE" })
-        : apiFetch(`/publications/${id}/${type === "RESOLVED" ? "resolve" : "archive"}`, {
-            method: "POST",
+    mutationFn: ({ id, type }: { id: string; type: 'RESOLVED' | 'ARCHIVED' | 'DELETE' }) =>
+      type === 'DELETE'
+        ? apiFetch(`/publications/${id}`, { method: 'DELETE' })
+        : apiFetch(`/publications/${id}/${type === 'RESOLVED' ? 'resolve' : 'archive'}`, {
+            method: 'POST',
           }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["my-publications"] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['my-publications'] }),
   });
   const upload = useMutation({
     mutationFn: ({ id, body }: { id: string; body: FormData }) =>
-      apiFetch(`/publications/${id}/media`, { method: "POST", body }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["my-publications"] }),
+      apiFetch(`/publications/${id}/media`, { method: 'POST', body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['my-publications'] }),
   });
   if (query.isPending)
     return (
@@ -69,11 +69,11 @@ export function MyPublications() {
             <div className="flex items-center justify-between gap-3">
               <Badge variant="secondary">{labelFor(item.kind)}</Badge>
               <Badge variant="outline">
-                {item.lifecycle === "ACTIVE"
-                  ? "Activa"
-                  : item.lifecycle === "RESOLVED"
-                    ? "Resuelta"
-                    : "Archivada"}
+                {item.lifecycle === 'ACTIVE'
+                  ? 'Activa'
+                  : item.lifecycle === 'RESOLVED'
+                    ? 'Resuelta'
+                    : 'Archivada'}
               </Badge>
             </div>
             <CardTitle className="mt-2 text-lg font-bold">
@@ -117,11 +117,11 @@ export function MyPublications() {
             >
               <Pencil /> Editar
             </Button>
-            {item.lifecycle === "ACTIVE" && (
+            {item.lifecycle === 'ACTIVE' && (
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => action.mutate({ id: item.id, type: "RESOLVED" })}
+                onClick={() => action.mutate({ id: item.id, type: 'RESOLVED' })}
               >
                 <CheckCircle2 /> Marcar resuelta
               </Button>
@@ -129,7 +129,7 @@ export function MyPublications() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => action.mutate({ id: item.id, type: "ARCHIVED" })}
+              onClick={() => action.mutate({ id: item.id, type: 'ARCHIVED' })}
             >
               <Archive /> Archivar
             </Button>
@@ -137,8 +137,8 @@ export function MyPublications() {
               size="sm"
               variant="destructive"
               onClick={() => {
-                if (window.confirm("¿Eliminar esta publicación? Esta acción no se puede deshacer."))
-                  action.mutate({ id: item.id, type: "DELETE" });
+                if (window.confirm('¿Eliminar esta publicación? Esta acción no se puede deshacer.'))
+                  action.mutate({ id: item.id, type: 'DELETE' });
               }}
             >
               <Trash2 /> Eliminar

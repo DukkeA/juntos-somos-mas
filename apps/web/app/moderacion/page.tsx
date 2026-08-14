@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { ModerationQueue } from "@/components/moderation-queue";
-import { createClient } from "@/lib/supabase/server";
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { ModerationQueue } from '@/components/moderation-queue';
+import { createClient } from '@/lib/supabase/server';
 
-export const metadata: Metadata = { title: "Moderación" };
+export const metadata: Metadata = { title: 'Moderación' };
 export default async function ModerationPage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/ingresar?next=/moderacion");
+  if (!user) redirect('/ingresar?next=/moderacion');
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
       <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">

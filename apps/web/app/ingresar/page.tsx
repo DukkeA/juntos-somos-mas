@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
-import { GoogleLoginButton } from "@/components/google-login-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { createClient } from "@/lib/supabase/server";
-import { safeNextPath } from "@/lib/safe-next";
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { GoogleLoginButton } from '@/components/google-login-button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { createClient } from '@/lib/supabase/server';
+import { safeNextPath } from '@/lib/safe-next';
 
-export const metadata: Metadata = { title: "Ingresar" };
+export const metadata: Metadata = { title: 'Ingresar' };
 
 export default async function LoginPage({
   searchParams,
@@ -18,7 +18,7 @@ export default async function LoginPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect(safeNextPath(params.next, "/mis-publicaciones"));
+  if (user) redirect(safeNextPath(params.next, '/mis-publicaciones'));
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-16">
       <Card className="w-full">
@@ -41,7 +41,7 @@ export default async function LoginPage({
               No pudimos completar el ingreso. Intenta de nuevo.
             </p>
           )}
-          <GoogleLoginButton next={safeNextPath(params.next, "/mis-publicaciones")} />
+          <GoogleLoginButton next={safeNextPath(params.next, '/mis-publicaciones')} />
           <div className="mt-5 flex gap-2 text-xs leading-5 text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" />
             <p>

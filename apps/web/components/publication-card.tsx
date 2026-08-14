@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { Clock3, MapPin, ShieldAlert } from "lucide-react";
-import type { PublicationSummary } from "@juntos/shared";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { labelFor, relativeDate } from "@/lib/labels";
+import Link from 'next/link';
+import { Clock3, MapPin, ShieldAlert } from 'lucide-react';
+import type { PublicationSummary } from '@juntos/shared';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { labelFor, relativeDate } from '@/lib/labels';
 
 function descriptor(item: PublicationSummary) {
   if (item.case)

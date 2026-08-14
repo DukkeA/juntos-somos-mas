@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import type { PaginatedResponse, PublicationSummary } from "@juntos/shared";
-import { AlertCircle } from "lucide-react";
-import { apiFetch } from "@/lib/api";
-import { PublicationCard } from "@/components/publication-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import type { PaginatedResponse, PublicationSummary } from '@juntos/shared';
+import { AlertCircle } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { PublicationCard } from '@/components/publication-card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 
 export function LatestPublications() {
   const query = useQuery({
-    queryKey: ["publications", "latest"],
-    queryFn: () => apiFetch<PaginatedResponse<PublicationSummary>>("/publications?pageSize=6"),
+    queryKey: ['publications', 'latest'],
+    queryFn: () => apiFetch<PaginatedResponse<PublicationSummary>>('/publications?pageSize=6'),
   });
   if (query.isPending)
     return (

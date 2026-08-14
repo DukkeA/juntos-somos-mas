@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Acerca de" };
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Acerca de' };
 export default function AboutPage() {
   return (
     <article className="prose-page">

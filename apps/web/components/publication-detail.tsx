@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
   Clock3,
@@ -17,13 +17,13 @@ import {
   ShieldAlert,
   ThumbsDown,
   ThumbsUp,
-} from "lucide-react";
-import type { PublicationDetail as PublicationDetailType } from "@juntos/shared";
-import { apiFetch } from "@/lib/api";
-import { labelFor, relativeDate } from "@/lib/labels";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from 'lucide-react';
+import type { PublicationDetail as PublicationDetailType } from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { labelFor, relativeDate } from '@/lib/labels';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -32,9 +32,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type Note = { id: string; body: string; createdAt: string; author: { publicAlias: string } };
 type Contact = {
@@ -51,13 +51,13 @@ type Contact = {
 export function PublicationDetail({ id }: { id: string }) {
   const client = useQueryClient();
   const [contact, setContact] = useState<Contact | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const publication = useQuery({
-    queryKey: ["publication", id],
+    queryKey: ['publication', id],
     queryFn: () => apiFetch<PublicationDetailType>(`/publications/${id}`),
   });
   const notes = useQuery({
-    queryKey: ["publication", id, "notes"],
+    queryKey: ['publication', id, 'notes'],
     queryFn: () => apiFetch<Note[]>(`/publications/${id}/notes`),
     enabled: Boolean(publication.data),
   });
@@ -67,27 +67,27 @@ export function PublicationDetail({ id }: { id: string }) {
     onError: (e: Error) => setMessage(e.message),
   });
   const signal = useMutation({
-    mutationFn: (value: "CURRENT" | "OUTDATED") =>
-      apiFetch(`/publications/${id}/signal/me`, { method: "PUT", body: JSON.stringify({ value }) }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["publication", id] }),
+    mutationFn: (value: 'CURRENT' | 'OUTDATED') =>
+      apiFetch(`/publications/${id}/signal/me`, { method: 'PUT', body: JSON.stringify({ value }) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['publication', id] }),
     onError: (e: Error) => setMessage(e.message),
   });
   const noteMutation = useMutation({
     mutationFn: (body: string) =>
-      apiFetch(`/publications/${id}/notes`, { method: "POST", body: JSON.stringify({ body }) }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["publication", id, "notes"] }),
+      apiFetch(`/publications/${id}/notes`, { method: 'POST', body: JSON.stringify({ body }) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['publication', id, 'notes'] }),
     onError: (e: Error) => setMessage(e.message),
   });
   const reportMutation = useMutation({
     mutationFn: () =>
       apiFetch(`/publications/${id}/reports`, {
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify({
-          reason: "OTHER",
-          details: "Revisión solicitada desde la publicación.",
+          reason: 'OTHER',
+          details: 'Revisión solicitada desde la publicación.',
         }),
       }),
-    onSuccess: () => setMessage("Recibimos tu reporte. Gracias por cuidar la red."),
+    onSuccess: () => setMessage('Recibimos tu reporte. Gracias por cuidar la red.'),
     onError: (e: Error) => setMessage(e.message),
   });
   if (publication.isPending)
@@ -125,7 +125,7 @@ export function PublicationDetail({ id }: { id: string }) {
                 <ShieldAlert /> Puede estar desactualizada
               </Badge>
             )}
-            {item.lifecycle === "RESOLVED" && (
+            {item.lifecycle === 'RESOLVED' && (
               <Badge>
                 <CheckCircle2 /> Resuelta
               </Badge>
@@ -206,7 +206,7 @@ export function PublicationDetail({ id }: { id: string }) {
                 onSubmit={(event) => {
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
-                  noteMutation.mutate(String(form.get("body") ?? ""));
+                  noteMutation.mutate(String(form.get('body') ?? ''));
                   event.currentTarget.reset();
                 }}
                 className="flex flex-col gap-3"
@@ -265,7 +265,7 @@ export function PublicationDetail({ id }: { id: string }) {
                       className="w-full"
                       render={
                         <a
-                          href={`https://wa.me/${contact.phone.replace(/\D/g, "")}`}
+                          href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`}
                           target="_blank"
                           rel="noreferrer"
                         />
@@ -280,7 +280,7 @@ export function PublicationDetail({ id }: { id: string }) {
                       <br />
                       {contact.protectedLocation.address ||
                         contact.protectedLocation.directions ||
-                        "Consulta los detalles con el contacto."}
+                        'Consulta los detalles con el contacto.'}
                     </div>
                   )}
                 </div>
@@ -308,11 +308,11 @@ export function PublicationDetail({ id }: { id: string }) {
               </p>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={() => signal.mutate("CURRENT")}>
+              <Button variant="outline" onClick={() => signal.mutate('CURRENT')}>
                 <ThumbsUp /> Confirmo <span className="sr-only">({item.signalCounts.current})</span>
               </Button>
-              <Button variant="outline" onClick={() => signal.mutate("OUTDATED")}>
-                <ThumbsDown /> Dudosa{" "}
+              <Button variant="outline" onClick={() => signal.mutate('OUTDATED')}>
+                <ThumbsDown /> Dudosa{' '}
                 <span className="sr-only">({item.signalCounts.outdated})</span>
               </Button>
             </CardContent>
@@ -341,9 +341,9 @@ export function PublicationDetail({ id }: { id: string }) {
           {message && (
             <p role="status" className="rounded-xl bg-muted p-3 text-sm">
               {message}
-              {message.toLowerCase().includes("autoriz") && (
+              {message.toLowerCase().includes('autoriz') && (
                 <>
-                  {" "}
+                  {' '}
                   <Link
                     href={`/ingresar?next=/publicaciones/${id}`}
                     className="font-semibold underline"

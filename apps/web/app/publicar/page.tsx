@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { PublicationForm } from "@/components/publication-form";
-import { createClient } from "@/lib/supabase/server";
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { PublicationForm } from '@/components/publication-form';
+import { createClient } from '@/lib/supabase/server';
 
-export const metadata: Metadata = { title: "Crear publicación" };
+export const metadata: Metadata = { title: 'Crear publicación' };
 
 export default async function PublishPage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/ingresar?next=/publicar");
+  if (!user) redirect('/ingresar?next=/publicar');
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">

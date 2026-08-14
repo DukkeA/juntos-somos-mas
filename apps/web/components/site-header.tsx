@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { Menu, Plus, Search } from "lucide-react";
-import { BrandMark } from "@/components/brand-mark";
-import { Button } from "@/components/ui/button";
+import Link from 'next/link';
+import { Menu, Plus, Search } from 'lucide-react';
+import { BrandMark } from '@/components/brand-mark';
+import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
@@ -9,14 +9,14 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { createClient } from "@/lib/supabase/server";
+} from '@/components/ui/sheet';
+import { createClient } from '@/lib/supabase/server';
 
 const nav = [
-  ["Buscar", "/buscar"],
-  ["Personas y mascotas", "/buscar?kind=CASE"],
-  ["Ayudas", "/buscar?kind=AID"],
-  ["Lugares", "/buscar?kind=RESOURCE"],
+  ['Buscar', '/buscar'],
+  ['Personas y mascotas', '/buscar?kind=CASE'],
+  ['Ayudas', '/buscar?kind=AID'],
+  ['Lugares', '/buscar?kind=RESOURCE'],
 ] as const;
 
 export async function SiteHeader() {
@@ -52,18 +52,18 @@ export async function SiteHeader() {
           </Button>
           <Button
             size="lg"
-            render={<Link href={user ? "/publicar" : "/ingresar?next=/publicar"} />}
+            render={<Link href={user ? '/publicar' : '/ingresar?next=/publicar'} />}
           >
-            <Plus data-icon="inline-start" />{" "}
+            <Plus data-icon="inline-start" />{' '}
             <span className="hidden sm:inline">Publicar ayuda</span>
             <span className="sm:hidden">Publicar</span>
           </Button>
           <Button
             variant="ghost"
             className="hidden sm:inline-flex"
-            render={<Link href={user ? "/mis-publicaciones" : "/ingresar"} />}
+            render={<Link href={user ? '/mis-publicaciones' : '/ingresar'} />}
           >
-            {user ? "Mi cuenta" : "Ingresar"}
+            {user ? 'Mi cuenta' : 'Ingresar'}
           </Button>
           <Sheet>
             <SheetTrigger
@@ -97,9 +97,9 @@ export async function SiteHeader() {
                 <Button
                   variant="ghost"
                   className="justify-start"
-                  render={<Link href={user ? "/mis-publicaciones" : "/ingresar"} />}
+                  render={<Link href={user ? '/mis-publicaciones' : '/ingresar'} />}
                 >
-                  {user ? "Mis publicaciones" : "Ingresar"}
+                  {user ? 'Mis publicaciones' : 'Ingresar'}
                 </Button>
               </nav>
             </SheetContent>

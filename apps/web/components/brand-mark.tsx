@@ -1,5 +1,5 @@
-import { HeartHandshake } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { HeartHandshake } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function BrandMark({
   compact = false,
@@ -9,7 +9,7 @@ export function BrandMark({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn('inline-flex items-center gap-2.5', className)}>
       <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-xs">
         <HeartHandshake aria-hidden="true" className="size-5" />
       </span>
