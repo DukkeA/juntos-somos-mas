@@ -1,10 +1,29 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AuthGuard } from './auth/auth.guard';
+import { RolesGuard } from './auth/roles.guard';
+import { ModerationController } from './publications/moderation.controller';
+import { PublicationsController } from './publications/publications.controller';
+import { PublicationsService } from './publications/publications.service';
+import { PrismaService } from './prisma/prisma.service';
+import { StorageService } from './storage/storage.service';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+  ],
+  controllers: [AppController, PublicationsController, ModerationController],
+  providers: [
+    PrismaService,
+    StorageService,
+    PublicationsService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}

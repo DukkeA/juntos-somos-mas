@@ -1,12 +1,22 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { ApiTags } from '@nestjs/swagger';
+import { Public } from './auth/public.decorator';
+import { PrismaService } from './prisma/prisma.service';
 
-@Controller()
+@ApiTags('health')
+@Controller('health')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
+  @Public()
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  async health() {
+    const database = await this.prisma.health();
+    return {
+      status: database === 'up' ? 'ok' : 'degraded',
+      service: 'juntos-somos-mas-api',
+      database,
+      timestamp: new Date().toISOString(),
+    };
   }
 }
