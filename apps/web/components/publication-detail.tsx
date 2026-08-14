@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,6 +34,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SensitiveImage } from '@/components/sensitive-image';
 
 type Note = { id: string; body: string; createdAt: string; author: { publicAlias: string } };
 type Contact = {
@@ -149,18 +149,13 @@ export function PublicationDetail({ id }: { id: string }) {
               {item.media.map(
                 (media) =>
                   media.url && (
-                    <div
+                    <SensitiveImage
                       key={media.id}
-                      className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted"
-                    >
-                      <Image
-                        src={media.url}
-                        alt={media.altText}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
-                    </div>
+                      src={media.url}
+                      alt={media.altText}
+                      isSensitive={media.isSensitive}
+                      className="aspect-[4/3] rounded-xl"
+                    />
                   ),
               )}
             </div>

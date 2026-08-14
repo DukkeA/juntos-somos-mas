@@ -28,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FilterSelect } from '@/components/filter-select';
+import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 
 type Kind = 'CASE' | 'AID' | 'RESOURCE';
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
@@ -45,10 +46,41 @@ export function PublicationForm() {
   const [consent, setConsent] = useState(false);
   const [publicationConsent, setPublicationConsent] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const [images, setImages] = useState<ImageAttachment[]>([]);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const maxImages = kind === 'CASE' ? 3 : 1;
   const mutation = useMutation({
-    mutationFn: (payload: CreatePublicationInput) =>
-      apiFetch<{ id: string }>('/publications', { method: 'POST', body: JSON.stringify(payload) }),
-    onSuccess: (data) => router.push(`/publicaciones/${data.id}`),
+    mutationFn: async (payload: CreatePublicationInput) => {
+      const publication = await apiFetch<{ id: string }>('/publications', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      for (const image of images) {
+        try {
+          const body = new FormData();
+          body.append('file', image.file);
+          body.append('altText', image.altText);
+          body.append('isSensitive', String(image.isSensitive));
+          await apiFetch(`/publications/${publication.id}/media`, { method: 'POST', body });
+        } catch (error) {
+          return {
+            id: publication.id,
+            imageError: error instanceof Error ? error.message : 'No pudimos subir una imagen.',
+          };
+        }
+      }
+      return { id: publication.id, imageError: null };
+    },
+    onSuccess: (data) => {
+      if (data.imageError) {
+        setCreatedId(data.id);
+        setErrors([
+          `La publicación quedó creada, pero una imagen no se pudo subir: ${data.imageError}`,
+        ]);
+        return;
+      }
+      router.push(`/publicaciones/${data.id}`);
+    },
     onError: (error: Error) => setErrors([error.message]),
   });
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -218,7 +250,15 @@ export function PublicationForm() {
         </FieldGroup>
       </FieldSet>
       <FieldSet>
-        <FieldLegend>3. Ubicación</FieldLegend>
+        <FieldLegend>3. Imágenes</FieldLegend>
+        <FieldDescription>
+          Una imagen ayuda a reconocer personas, mascotas y lugares. Marca como sensible cualquier
+          contenido que deba aparecer difuminado.
+        </FieldDescription>
+        <ImageAttachmentPicker value={images} onChange={setImages} maxFiles={maxImages} />
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend>4. Ubicación</FieldLegend>
         <FieldDescription>
           La ubicación exacta de una persona o mascota encontrada y de una ayuda se protege hasta
           que alguien inicia sesión.
@@ -247,7 +287,7 @@ export function PublicationForm() {
         </FieldGroup>
       </FieldSet>
       <FieldSet>
-        <FieldLegend>4. Contacto</FieldLegend>
+        <FieldLegend>5. Contacto</FieldLegend>
         <FieldGroup className="grid gap-5 sm:grid-cols-2">
           <TextField name="contactName" label="Nombre de contacto" required />
           <TextField name="contactPhone" label="Teléfono" required type="tel" />
@@ -288,12 +328,17 @@ export function PublicationForm() {
         </FieldError>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button type="submit" size="lg" disabled={mutation.isPending}>
+        <Button type="submit" size="lg" disabled={mutation.isPending || Boolean(createdId)}>
           {mutation.isPending && <Loader2 className="animate-spin" />}Publicar información
         </Button>
         <Button variant="ghost" render={<Link href="/buscar" />}>
           Cancelar
         </Button>
+        {createdId && (
+          <Button variant="outline" render={<Link href={`/publicaciones/${createdId}`} />}>
+            Ver publicación creada
+          </Button>
+        )}
       </div>
     </form>
   );
