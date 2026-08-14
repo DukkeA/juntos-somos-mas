@@ -29,6 +29,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FilterSelect } from '@/components/filter-select';
 import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
+import { DateTimePicker } from '@/components/date-time-picker';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 type Kind = 'CASE' | 'AID' | 'RESOURCE';
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
@@ -42,6 +44,8 @@ export function PublicationForm() {
   const [aidCategory, setAidCategory] = useState('WATER');
   const [resourceType, setResourceType] = useState('COLLECTION_CENTER');
   const [departmentCode, setDepartmentCode] = useState('11');
+  const [occurredAt, setOccurredAt] = useState<Date>();
+  const [expiresAt, setExpiresAt] = useState<Date>();
   const [whatsapp, setWhatsapp] = useState(true);
   const [consent, setConsent] = useState(false);
   const [publicationConsent, setPublicationConsent] = useState(false);
@@ -136,7 +140,7 @@ export function PublicationForm() {
               species: text(form, 'species'),
               breed: text(form, 'breed'),
               color: text(form, 'color'),
-              occurredAt: new Date(text(form, 'occurredAt')).toISOString(),
+              occurredAt: occurredAt?.toISOString() ?? '',
               publicationConsent,
             },
           }
@@ -148,7 +152,7 @@ export function PublicationForm() {
                 direction: aidDirection,
                 category: aidCategory,
                 availability: text(form, 'availability'),
-                expiresAt: new Date(text(form, 'expiresAt')).toISOString(),
+                expiresAt: expiresAt?.toISOString() ?? '',
               },
             }
           : {
@@ -170,10 +174,17 @@ export function PublicationForm() {
     mutation.mutate(parsed.data);
   };
   return (
-    <form onSubmit={submit} className="space-y-8">
+    <form onSubmit={submit} className="flex flex-col gap-8">
       <FieldSet>
         <FieldLegend>1. ¿Qué quieres publicar?</FieldLegend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <ToggleGroup
+          value={[kind]}
+          onValueChange={(values) => values[0] && setKind(values[0] as Kind)}
+          variant="outline"
+          spacing={3}
+          aria-label="Tipo de publicación"
+          className="grid w-full grid-cols-1 sm:grid-cols-3"
+        >
           {(
             [
               ['CASE', 'Persona o mascota'],
@@ -181,17 +192,15 @@ export function PublicationForm() {
               ['RESOURCE', 'Lugar de apoyo'],
             ] as const
           ).map(([value, label]) => (
-            <Button
+            <ToggleGroupItem
               key={value}
-              type="button"
-              variant={kind === value ? 'default' : 'outline'}
-              className="h-11"
-              onClick={() => setKind(value)}
+              value={value}
+              className="h-11 w-full data-pressed:bg-primary data-pressed:text-primary-foreground"
             >
               {label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </FieldSet>
       <FieldSet>
         <FieldLegend>2. Información principal</FieldLegend>
@@ -232,6 +241,8 @@ export function PublicationForm() {
               setSubjectType={setSubjectType}
               caseType={caseType}
               setCaseType={setCaseType}
+              occurredAt={occurredAt}
+              setOccurredAt={setOccurredAt}
               consent={publicationConsent}
               setConsent={setPublicationConsent}
             />
@@ -242,6 +253,8 @@ export function PublicationForm() {
               setDirection={setAidDirection}
               category={aidCategory}
               setCategory={setAidCategory}
+              expiresAt={expiresAt}
+              setExpiresAt={setExpiresAt}
             />
           )}
           {kind === 'RESOURCE' && (
@@ -367,6 +380,8 @@ function CaseFields({
   setSubjectType,
   caseType,
   setCaseType,
+  occurredAt,
+  setOccurredAt,
   consent,
   setConsent,
 }: {
@@ -374,6 +389,8 @@ function CaseFields({
   setSubjectType: (v: string) => void;
   caseType: string;
   setCaseType: (v: string) => void;
+  occurredAt?: Date;
+  setOccurredAt: (value: Date | undefined) => void;
   consent: boolean;
   setConsent: (v: boolean) => void;
 }) {
@@ -382,27 +399,39 @@ function CaseFields({
       <div className="grid gap-5 sm:grid-cols-2">
         <Field>
           <FieldLabel>Se trata de</FieldLabel>
-          <FilterSelect
-            value={subjectType}
-            onChange={setSubjectType}
-            label="Selecciona"
-            options={[
-              { value: 'PERSON', label: 'Una persona' },
-              { value: 'PET', label: 'Una mascota' },
-            ]}
-          />
+          <ToggleGroup
+            value={[subjectType]}
+            onValueChange={(values) => values[0] && setSubjectType(values[0])}
+            variant="outline"
+            spacing={2}
+            aria-label="Tipo de sujeto"
+            className="grid w-full grid-cols-2"
+          >
+            <ToggleGroupItem value="PERSON" className="h-11 w-full">
+              Una persona
+            </ToggleGroupItem>
+            <ToggleGroupItem value="PET" className="h-11 w-full">
+              Una mascota
+            </ToggleGroupItem>
+          </ToggleGroup>
         </Field>
         <Field>
           <FieldLabel>Situación</FieldLabel>
-          <FilterSelect
-            value={caseType}
-            onChange={setCaseType}
-            label="Selecciona"
-            options={[
-              { value: 'MISSING', label: 'Está desaparecida' },
-              { value: 'FOUND', label: 'Fue encontrada' },
-            ]}
-          />
+          <ToggleGroup
+            value={[caseType]}
+            onValueChange={(values) => values[0] && setCaseType(values[0])}
+            variant="outline"
+            spacing={2}
+            aria-label="Situación del caso"
+            className="grid w-full grid-cols-2"
+          >
+            <ToggleGroupItem value="MISSING" className="h-11 w-full">
+              Desaparecida
+            </ToggleGroupItem>
+            <ToggleGroupItem value="FOUND" className="h-11 w-full">
+              Encontrada
+            </ToggleGroupItem>
+          </ToggleGroup>
         </Field>
         <TextField
           name="displayName"
@@ -427,14 +456,12 @@ function CaseFields({
           </>
         )}
       </div>
-      <TextField
-        name="occurredAt"
-        label={
-          caseType === 'MISSING' ? 'Fecha y hora de desaparición' : 'Fecha y hora del hallazgo'
-        }
-        required
-        type="datetime-local"
-      />
+      <Field>
+        <FieldLabel htmlFor="occurred-at">
+          {caseType === 'MISSING' ? 'Fecha y hora de desaparición' : 'Fecha y hora del hallazgo'}
+        </FieldLabel>
+        <DateTimePicker id="occurred-at" value={occurredAt} onChange={setOccurredAt} required />
+      </Field>
       <Field orientation="horizontal">
         <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
         <FieldLabel>
@@ -449,26 +476,36 @@ function AidFields({
   setDirection,
   category,
   setCategory,
+  expiresAt,
+  setExpiresAt,
 }: {
   direction: string;
   setDirection: (v: string) => void;
   category: string;
   setCategory: (v: string) => void;
+  expiresAt?: Date;
+  setExpiresAt: (value: Date | undefined) => void;
 }) {
   return (
     <>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field>
           <FieldLabel>Acción</FieldLabel>
-          <FilterSelect
-            value={direction}
-            onChange={setDirection}
-            label="Selecciona"
-            options={[
-              { value: 'OFFER', label: 'Ofrezco ayuda' },
-              { value: 'REQUEST', label: 'Solicito ayuda' },
-            ]}
-          />
+          <ToggleGroup
+            value={[direction]}
+            onValueChange={(values) => values[0] && setDirection(values[0])}
+            variant="outline"
+            spacing={2}
+            aria-label="Dirección de la ayuda"
+            className="grid w-full grid-cols-2"
+          >
+            <ToggleGroupItem value="OFFER" className="h-11 w-full">
+              Ofrezco
+            </ToggleGroupItem>
+            <ToggleGroupItem value="REQUEST" className="h-11 w-full">
+              Solicito
+            </ToggleGroupItem>
+          </ToggleGroup>
         </Field>
         <Field>
           <FieldLabel>Categoría</FieldLabel>
@@ -484,7 +521,10 @@ function AidFields({
         <FieldLabel htmlFor="availability">Disponibilidad y condiciones</FieldLabel>
         <Textarea id="availability" name="availability" required minLength={3} rows={4} />
       </Field>
-      <TextField name="expiresAt" label="Disponible hasta" required type="datetime-local" />
+      <Field>
+        <FieldLabel htmlFor="expires-at">Disponible hasta</FieldLabel>
+        <DateTimePicker id="expires-at" value={expiresAt} onChange={setExpiresAt} required />
+      </Field>
     </>
   );
 }

@@ -9,7 +9,7 @@ import {
   type CreateAnnouncementInput,
 } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
-import { FilterSelect } from '@/components/filter-select';
+import { DateTimePicker } from '@/components/date-time-picker';
 import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 import { SensitiveImage } from '@/components/sensitive-image';
 import { Badge } from '@/components/ui/badge';
@@ -27,13 +27,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
-
-function localDateTime(date = new Date()) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-}
 
 const statusLabels = {
   DRAFT: 'Borrador',
@@ -44,6 +40,8 @@ const statusLabels = {
 export function AnnouncementsManager() {
   const client = useQueryClient();
   const [status, setStatus] = useState('DRAFT');
+  const [startsAt, setStartsAt] = useState<Date>(() => new Date());
+  const [endsAt, setEndsAt] = useState<Date>();
   const [images, setImages] = useState<ImageAttachment[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState('');
@@ -107,16 +105,8 @@ export function AnnouncementsManager() {
     setErrors([]);
     setMessage('');
     const form = new FormData(event.currentTarget);
-    const startsAt = text(form, 'startsAt');
-    const endsAt = text(form, 'endsAt');
     if (!startsAt) {
       setErrors(['Selecciona cuándo debe comenzar a mostrarse.']);
-      return;
-    }
-    const startDate = new Date(startsAt);
-    const endDate = endsAt ? new Date(endsAt) : null;
-    if (Number.isNaN(startDate.getTime()) || (endDate && Number.isNaN(endDate.getTime()))) {
-      setErrors(['Revisa las fechas de vigencia del anuncio.']);
       return;
     }
     const parsed = createAnnouncementSchema.safeParse({
@@ -126,8 +116,8 @@ export function AnnouncementsManager() {
       linkLabel: text(form, 'linkLabel'),
       status,
       position: Number(text(form, 'position') || 0),
-      startsAt: startDate.toISOString(),
-      endsAt: endDate ? endDate.toISOString() : '',
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt?.toISOString() ?? '',
     });
     if (!parsed.success) {
       setErrors([...new Set(parsed.error.issues.map((issue) => issue.message))].slice(0, 6));
@@ -182,15 +172,21 @@ export function AnnouncementsManager() {
             </Field>
             <Field>
               <FieldLabel>Estado inicial</FieldLabel>
-              <FilterSelect
-                value={status}
-                onChange={setStatus}
-                label="Selecciona"
-                options={[
-                  { value: 'DRAFT', label: 'Borrador' },
-                  { value: 'PUBLISHED', label: 'Publicado' },
-                ]}
-              />
+              <ToggleGroup
+                value={[status]}
+                onValueChange={(values) => values[0] && setStatus(values[0])}
+                variant="outline"
+                spacing={2}
+                aria-label="Estado inicial del anuncio"
+                className="grid w-full grid-cols-2"
+              >
+                <ToggleGroupItem value="DRAFT" className="h-11 w-full">
+                  Borrador
+                </ToggleGroupItem>
+                <ToggleGroupItem value="PUBLISHED" className="h-11 w-full">
+                  Publicado
+                </ToggleGroupItem>
+              </ToggleGroup>
             </Field>
             <Field>
               <FieldLabel htmlFor="announcement-position">Prioridad</FieldLabel>
@@ -208,17 +204,21 @@ export function AnnouncementsManager() {
             </Field>
             <Field>
               <FieldLabel htmlFor="announcement-start">Mostrar desde</FieldLabel>
-              <Input
+              <DateTimePicker
                 id="announcement-start"
-                name="startsAt"
-                type="datetime-local"
+                value={startsAt}
+                onChange={(value) => value && setStartsAt(value)}
                 required
-                defaultValue={localDateTime()}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="announcement-end">Mostrar hasta</FieldLabel>
-              <Input id="announcement-end" name="endsAt" type="datetime-local" />
+              <DateTimePicker
+                id="announcement-end"
+                value={endsAt}
+                onChange={setEndsAt}
+                placeholder="Sin fecha de cierre"
+              />
               <FieldDescription>Déjalo vacío si no tiene fecha de cierre.</FieldDescription>
             </Field>
             <Field className="sm:col-span-2">
