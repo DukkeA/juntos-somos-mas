@@ -121,16 +121,11 @@
   --spacing: 0.27rem;
   --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
-  --shadow-sm:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow-md:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 2px 4px -1px hsl(0 0% 0% / 0.16);
-  --shadow-lg:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 4px 6px -1px hsl(0 0% 0% / 0.16);
-  --shadow-xl:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
+  --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
+  --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
+  --shadow-md: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 2px 4px -1px hsl(0 0% 0% / 0.16);
+  --shadow-lg: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 4px 6px -1px hsl(0 0% 0% / 0.16);
+  --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
   --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.4);
   --tracking-normal: -0.025em;
 }
@@ -182,16 +177,11 @@
   --spacing: 0.27rem;
   --shadow-2xs: 0px 2px 12px 0px hsl(0 0% 0% / 0.17);
   --shadow-xs: 0px 2px 12px 0px hsl(0 0% 0% / 0.17);
-  --shadow-sm:
-    0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 1px 2px -1px hsl(0 0% 0% / 0.35);
-  --shadow:
-    0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 1px 2px -1px hsl(0 0% 0% / 0.35);
-  --shadow-md:
-    0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 2px 4px -1px hsl(0 0% 0% / 0.35);
-  --shadow-lg:
-    0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 4px 6px -1px hsl(0 0% 0% / 0.35);
-  --shadow-xl:
-    0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 8px 10px -1px hsl(0 0% 0% / 0.35);
+  --shadow-sm: 0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 1px 2px -1px hsl(0 0% 0% / 0.35);
+  --shadow: 0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 1px 2px -1px hsl(0 0% 0% / 0.35);
+  --shadow-md: 0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 2px 4px -1px hsl(0 0% 0% / 0.35);
+  --shadow-lg: 0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 4px 6px -1px hsl(0 0% 0% / 0.35);
+  --shadow-xl: 0px 2px 12px 0px hsl(0 0% 0% / 0.35), 0px 8px 10px -1px hsl(0 0% 0% / 0.35);
   --shadow-2xl: 0px 2px 12px 0px hsl(0 0% 0% / 0.88);
 }
 
@@ -215,20 +205,49 @@
 }
 
 @layer components {
-  .prose-content h2 { @apply mt-8 text-xl font-bold; }
-  .prose-content h3 { @apply mt-6 text-base font-bold; }
-  .prose-content p { @apply mt-3 whitespace-pre-line text-base leading-7 text-muted-foreground; }
-  .prose-page { @apply mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16; }
-  .prose-page .eyebrow { @apply font-mono text-xs font-semibold uppercase tracking-widest text-primary; }
-  .prose-page h1 { @apply mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl; }
-  .prose-page .lead { @apply mt-4 text-lg leading-8 text-muted-foreground; }
-  .prose-page h2 { @apply mt-9 text-xl font-bold; }
-  .prose-page p:not(.eyebrow):not(.lead) { @apply mt-3 leading-7 text-muted-foreground; }
-  .prose-page ul { @apply mt-4 list-disc space-y-2 pl-6 leading-7 text-muted-foreground; }
+  .prose-content h2 {
+    @apply mt-8 text-xl font-bold;
+  }
+  .prose-content h3 {
+    @apply mt-6 text-base font-bold;
+  }
+  .prose-content p {
+    @apply mt-3 whitespace-pre-line text-base leading-7 text-muted-foreground;
+  }
+  .prose-page {
+    @apply mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16;
+  }
+  .prose-page .eyebrow {
+    @apply font-mono text-xs font-semibold uppercase tracking-widest text-primary;
+  }
+  .prose-page h1 {
+    @apply mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl;
+  }
+  .prose-page .lead {
+    @apply mt-4 text-lg leading-8 text-muted-foreground;
+  }
+  .prose-page h2 {
+    @apply mt-9 text-xl font-bold;
+  }
+  .prose-page p:not(.eyebrow):not(.lead) {
+    @apply mt-3 leading-7 text-muted-foreground;
+  }
+  .prose-page ul {
+    @apply mt-4 list-disc space-y-2 pl-6 leading-7 text-muted-foreground;
+  }
 }
 
-::selection { background: color-mix(in oklch, var(--primary) 35%, transparent); }
+::selection {
+  background: color-mix(in oklch, var(--primary) 35%, transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

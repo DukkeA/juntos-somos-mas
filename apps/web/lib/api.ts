@@ -2,7 +2,10 @@ import type { ApiError } from "@juntos/shared";
 import { createClient } from "@/lib/supabase/client";
 
 export class ApiRequestError extends Error {
-  constructor(public status: number, public payload: ApiError) {
+  constructor(
+    public status: number,
+    public payload: ApiError,
+  ) {
     super(payload.message);
   }
 }
@@ -12,7 +15,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const { data } = await supabase.auth.getSession();
   const headers = new Headers(init.headers);
   if (!(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
-  if (data.session?.access_token) headers.set("Authorization", `Bearer ${data.session.access_token}`);
+  if (data.session?.access_token)
+    headers.set("Authorization", `Bearer ${data.session.access_token}`);
   const response = await fetch(`/api/backend${path}`, { ...init, headers, cache: "no-store" });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {

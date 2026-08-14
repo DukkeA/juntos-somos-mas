@@ -28,7 +28,8 @@ const fontMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Juntos somos más", template: "%s | Juntos somos más" },
-  description: "Red comunitaria para encontrar personas y mascotas, coordinar ayudas y ubicar lugares de apoyo en Colombia.",
+  description:
+    "Red comunitaria para encontrar personas y mascotas, coordinar ayudas y ubicar lugares de apoyo en Colombia.",
   applicationName: "Juntos somos más",
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
 };
