@@ -35,19 +35,21 @@ export function AnnouncementCarousel() {
         </div>
         <Carousel opts={{ align: 'start', loop: multiple }} aria-label="Noticias y alertas">
           <CarouselContent>
-            {announcements.data.map((announcement) => (
+            {announcements.data.map((announcement, index) => (
               <CarouselItem key={announcement.id}>
-                <article className="grid min-h-64 overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[0.9fr_1.1fr]">
+                <article className="grid overflow-hidden rounded-2xl border bg-card shadow-sm md:min-h-[30rem] md:grid-cols-[1.05fr_0.95fr]">
                   {announcement.image?.url ? (
                     <SensitiveImage
                       src={announcement.image.url}
                       alt={announcement.image.altText}
                       isSensitive={announcement.image.isSensitive}
-                      className="min-h-56 rounded-none border-b md:min-h-full md:border-r md:border-b-0"
-                      sizes="(max-width: 768px) 100vw, 45vw"
+                      className="aspect-[4/3] rounded-none border-b md:aspect-auto md:min-h-full md:border-r md:border-b-0"
+                      imageClassName="object-contain"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      sizes="(max-width: 768px) 100vw, 52vw"
                     />
                   ) : (
-                    <div className="grid min-h-40 place-content-center border-b bg-primary/8 text-primary md:min-h-full md:border-r md:border-b-0">
+                    <div className="grid aspect-[4/3] place-content-center border-b bg-primary/8 text-primary md:aspect-auto md:min-h-full md:border-r md:border-b-0">
                       <Megaphone className="size-10" aria-hidden="true" />
                     </div>
                   )}
@@ -77,8 +79,14 @@ export function AnnouncementCarousel() {
           </CarouselContent>
           {multiple && (
             <>
-              <CarouselPrevious className="inset-y-auto! right-14 bottom-4 left-auto! z-10 bg-background/95" />
-              <CarouselNext className="inset-y-auto! right-4! bottom-4 z-10 bg-background/95" />
+              <CarouselPrevious
+                aria-label="Anuncio anterior"
+                className="left-3! bg-background/95 shadow-md sm:left-5!"
+              />
+              <CarouselNext
+                aria-label="Anuncio siguiente"
+                className="right-3! bg-background/95 shadow-md sm:right-5!"
+              />
             </>
           )}
         </Carousel>

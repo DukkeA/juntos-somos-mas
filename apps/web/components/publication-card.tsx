@@ -17,13 +17,13 @@ function descriptor(item: PublicationSummary) {
 
 export function PublicationCard({ item }: { item: PublicationSummary }) {
   return (
-    <Card className="group relative h-full overflow-hidden transition-shadow duration-200 hover:shadow-md">
+    <Card className="group relative h-full overflow-hidden pt-0 pb-(--card-spacing) transition-shadow duration-200 hover:shadow-md">
       {item.coverImage?.url && (
         <SensitiveImage
           src={item.coverImage.url}
           alt={item.coverImage.altText}
           isSensitive={item.coverImage.isSensitive}
-          className="aspect-[16/9] rounded-none border-b"
+          className="aspect-[4/3] rounded-none border-b"
           sizes="(max-width: 768px) 100vw, 33vw"
         />
       )}

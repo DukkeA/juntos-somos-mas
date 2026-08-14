@@ -11,12 +11,16 @@ export function SensitiveImage({
   alt,
   isSensitive,
   className,
+  imageClassName,
+  loading = 'lazy',
   sizes = '(max-width: 768px) 100vw, 50vw',
 }: {
   src: string;
   alt: string;
   isSensitive: boolean;
   className?: string;
+  imageClassName?: string;
+  loading?: 'eager' | 'lazy';
   sizes?: string;
 }) {
   const [revealed, setRevealed] = useState(false);
@@ -28,9 +32,14 @@ export function SensitiveImage({
         src={src}
         alt={concealed ? 'Contenido sensible oculto' : alt}
         fill
+        loading={loading}
         sizes={sizes}
         unoptimized
-        className={cn('object-cover transition duration-300', concealed && 'scale-110 blur-2xl')}
+        className={cn(
+          'object-cover transition duration-300',
+          imageClassName,
+          concealed && 'scale-110 blur-2xl',
+        )}
       />
       {concealed && (
         <div className="absolute inset-0 grid place-content-center bg-foreground/45 p-4 text-center text-background backdrop-blur-sm">
