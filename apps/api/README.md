@@ -31,6 +31,22 @@
 $ pnpm install
 ```
 
+## Datos de demostración
+
+El seed crea contenido ficticio e idempotente en el Supabase configurado, incluyendo casos,
+ayudas, lugares, actividad comunitaria, una publicación en revisión y anuncios publicados para el
+carrusel del inicio. Todo el contenido visible queda marcado como prueba y las imágenes se guardan
+en el bucket privado `publication-media`.
+
+Antes de ejecutarlo, inicia sesión al menos una vez con una cuenta incluida en `ADMIN_EMAILS` para
+que exista el perfil autor de los anuncios. Luego, desde `apps/api`:
+
+```bash
+pnpm prisma db seed
+```
+
+El comando puede repetirse sin duplicar los registros administrados por el seed.
+
 ## Compile and run the project
 
 ```bash
