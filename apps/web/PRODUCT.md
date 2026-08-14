@@ -31,6 +31,8 @@ La plataforma combina publicaciones estructuradas, filtros territoriales colombi
 - Casos de personas o mascotas desaparecidas y encontradas.
 - Ofertas y solicitudes de comida, agua, transporte, alojamiento, atención, suministros, voluntariado y rescate animal.
 - Centros de acopio, albergues, cocinas comunitarias y puntos de atención.
+- Imágenes opcionales con texto alternativo y aviso reversible de contenido sensible.
+- Noticias y alertas temporales en portada, gestionadas por moderadores y administradores.
 - Listas y filtros; no hay mapa interactivo ni coordenadas.
 - Un enlace de Google Maps puede suministrarse o generarse desde la dirección.
 - No hay chat interno, push notifications ni sincronización offline en v1.
@@ -46,7 +48,7 @@ La plataforma combina publicaciones estructuradas, filtros territoriales colombi
 
 ## Evidence on Hand
 
-No existen métricas, testimonios, inventarios ni contenido real para poblar la interfaz. La aplicación no debe fabricarlos. Las únicas imágenes de publicaciones serán aportadas por la ciudadanía.
+No existen métricas, testimonios, inventarios ni contenido real para poblar la interfaz. La aplicación no debe fabricarlos. Las imágenes de publicaciones serán aportadas por la ciudadanía; las del carrusel, por moderación o administración.
 
 ## Product Principles
 

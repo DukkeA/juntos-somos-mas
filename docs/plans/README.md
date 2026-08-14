@@ -14,5 +14,6 @@ Cada plan tiene alcance, restricciones y una condición de salida. Se ejecutan e
 10. [PWA](./10-pwa.md)
 11. [Refinamiento](./11-polishing.md)
 12. [QA y despliegue](./12-qa-despliegue.md)
+13. [Medios sensibles y anuncios](./13-medios-anuncios.md)
 
 Entrega 1 termina con el plan 8; entrega 2 con el plan 9; entrega 3 con el plan 12.

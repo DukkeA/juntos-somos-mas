@@ -10,6 +10,8 @@ Actualizado: 14 de agosto de 2026.
 - Usuario remoto dedicado `prisma`, conexión por Supavisor y baseline de las dos migraciones locales completado.
 - Bucket privado `publication-media` con límite de 5 MB y MIME restringidos.
 - API versionada con autenticación JWT, roles, CRUD, contactos protegidos, medios, señales, notas, reportes y moderación.
+- Imágenes adjuntas durante la creación, portada en listados, galería en detalle y difuminado reversible por contenido sensible.
+- Anuncios con estado, prioridad, vigencia e imagen; carrusel público y panel editorial para moderadores/administradores.
 - Frontend responsive con búsqueda, publicación, detalle, cuenta, moderación, OAuth y estados de recuperación.
 - Navegación reducida a Explorar, Publicar y cuenta; el 123 permanece accionable en todas las rutas.
 - Portada destilada a una búsqueda principal, búsqueda compartible por URL y filtros móviles bajo demanda.
@@ -37,4 +39,5 @@ Actualizado: 14 de agosto de 2026.
 - Detector final de integridad Impeccable: cero hallazgos sobre `apps/web`.
 - Axe WCAG 2 A/AA: cero violaciones en inicio, búsqueda e ingreso.
 - Next.js/Turbopack: sin problemas de compilación ni errores de sesión en las rutas verificadas.
-- Formato, typecheck, lint y las 5 pruebas del frontend completados correctamente.
+- Formato, typecheck, lint y las 7 pruebas del frontend completados correctamente.
+- Carrusel validado con datos efímeros en el runtime real: cero errores de consola y cero violaciones Axe en `main`; el registro de prueba se eliminó al finalizar.

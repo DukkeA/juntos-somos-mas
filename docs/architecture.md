@@ -21,7 +21,15 @@ El navegador nunca consulta tablas de dominio por PostgREST. Next reenvía `/api
 1. Los Server Components prefetchean listas o detalle público.
 2. TanStack Query hidrata el resultado y administra filtros/mutaciones.
 3. Nest valida entradas con `@juntos/shared`, aplica reglas y usa Prisma.
-4. Los contactos y medios privados se obtienen por endpoints autenticados.
+4. Los contactos protegidos exigen autenticación; los medios privados se entregan mediante URLs firmadas de corta duración.
+5. El API público entrega únicamente anuncios `PUBLISHED` dentro de su ventana de vigencia. Su creación y gestión exige rol `MODERATOR` o `ADMIN`.
+
+## Medios y anuncios
+
+- `MediaAsset.isSensitive` controla la presentación inicial difuminada, no el permiso de descarga.
+- Las listas reciben solo una portada firmada; el detalle recibe la galería completa.
+- Los archivos se suben después de crear la publicación o el anuncio. Si una subida falla, el registro creado se conserva y la interfaz comunica el resultado parcial sin duplicarlo.
+- `Announcement` separa estado editorial, prioridad y vigencia. El carrusel no autoavanza y desaparece por completo cuando no hay anuncios activos.
 
 ## Datos remotos
 

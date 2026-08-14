@@ -28,7 +28,7 @@ pnpm build
 
 ## Base de datos
 
-Las migraciones Prisma viven en `apps/api/prisma/migrations`. El esquema inicial fue aplicado al proyecto remoto mediante el conector de Supabase y las dos migraciones locales ya están baselineadas en `app._prisma_migrations`. `pnpm --filter api prisma:status` debe indicar que el esquema está actualizado antes de desplegar.
+Las migraciones Prisma viven en `apps/api/prisma/migrations`. Las tres migraciones actuales están registradas en `app._prisma_migrations` y el esquema remoto incluye medios sensibles y anuncios editoriales. `pnpm --filter api prisma:status` debe indicar que el esquema está actualizado antes de desplegar.
 
 La conexión persistente usa Supavisor en modo sesión (puerto 5432) con el rol dedicado `prisma`. En Node se añade `uselibpqcompat=true&sslmode=require` para exigir cifrado sin activar la validación incompatible de la cadena del pooler.
 

@@ -31,3 +31,11 @@ Centros de acopio, albergues, cocinas comunitarias, puntos médicos, veterinario
 - Notas públicas, planas y no anidadas.
 - Reportes privados y acciones administrativas auditadas.
 - Las señales no cambian ni ocultan contenido automáticamente.
+
+## Medios
+
+`MediaAsset` pertenece a una publicación y conserva ruta privada, tipo MIME, tamaño, texto alternativo, posición y `isSensitive`. Los casos admiten hasta tres imágenes; ayudas y lugares, una. La censura es una decisión de presentación reversible: la imagen sensible se difumina hasta que cada visitante decide revelarla.
+
+## Anuncios editoriales
+
+`Announcement` pertenece al moderador o administrador que lo creó. Incluye título, mensaje, enlace opcional, una imagen privada opcional, prioridad, vigencia y estado `DRAFT`, `PUBLISHED` o `ARCHIVED`. Solo un anuncio publicado, iniciado y no vencido aparece en el inicio.

@@ -13,7 +13,9 @@ No se solicitarán documentos de identidad, coordenadas, historias médicas, cre
 
 ## Medios
 
-Bucket privado, URLs firmadas, máximo tres imágenes por caso, una por ayuda/lugar, 5 MB de entrada, redimensión a 1600 px, WebP y eliminación de EXIF.
+Bucket privado, URLs firmadas, máximo tres imágenes por caso, una por ayuda/lugar o anuncio y 5 MB por archivo. Solo se aceptan JPEG, PNG y WebP. La plataforma no redimensiona ni elimina EXIF todavía, por lo que esa transformación debe completarse antes de tratar metadatos de archivos como saneados.
+
+La persona que publica puede marcar cada imagen como sensible. La interfaz la presenta difuminada con una acción explícita para revelarla y volver a ocultarla; este control reduce exposición accidental, pero no sustituye la moderación ni modifica la autorización del archivo.
 
 ## Comunidad
 
@@ -24,3 +26,5 @@ Bucket privado, URLs firmadas, máximo tres imágenes por caso, una por ayuda/lu
 ## Autoridad
 
 Los roles viven en `Profile`, no en `user_metadata`. El backend verifica ownership y rol en cada mutación. Las claves secretas permanecen exclusivamente en NestJS.
+
+La lectura de anuncios activos es pública. Listar borradores, crear, actualizar, subir imágenes, archivar o eliminar anuncios exige `MODERATOR` o `ADMIN` en el backend.
