@@ -23,11 +23,14 @@ export default async function ModerationPage() {
         comunidad.
       </p>
       <Tabs defaultValue="announcements">
-        <TabsList className="mb-6 h-10">
-          <TabsTrigger value="announcements" className="px-4">
+        <TabsList
+          variant="brand"
+          className="mx-auto mb-8 grid h-11 w-full max-w-xl grid-cols-2 rounded-lg p-1"
+        >
+          <TabsTrigger value="announcements" className="h-full rounded-md px-4">
             Anuncios del inicio
           </TabsTrigger>
-          <TabsTrigger value="reports" className="px-4">
+          <TabsTrigger value="reports" className="h-full rounded-md px-4">
             Reportes
           </TabsTrigger>
         </TabsList>
