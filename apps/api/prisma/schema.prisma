@@ -1,0 +1,355 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["app"]
+}
+
+enum ProfileRole {
+  MEMBER
+  MODERATOR
+  ADMIN
+
+  @@schema("app")
+}
+
+enum PublicationKind {
+  CASE
+  AID
+  RESOURCE
+
+  @@schema("app")
+}
+
+enum PublicationLifecycle {
+  ACTIVE
+  RESOLVED
+  ARCHIVED
+
+  @@schema("app")
+}
+
+enum ModerationState {
+  VISIBLE
+  UNDER_REVIEW
+  HIDDEN
+
+  @@schema("app")
+}
+
+enum LocationVisibility {
+  PUBLIC
+  AUTHENTICATED
+
+  @@schema("app")
+}
+
+enum SubjectType {
+  PERSON
+  PET
+
+  @@schema("app")
+}
+
+enum CaseType {
+  MISSING
+  FOUND
+
+  @@schema("app")
+}
+
+enum AidDirection {
+  OFFER
+  REQUEST
+
+  @@schema("app")
+}
+
+enum AidCategory {
+  WATER
+  FOOD
+  TRANSPORT
+  SHELTER
+  MEDICAL
+  SUPPLIES
+  VOLUNTEERING
+  ANIMAL_RESCUE
+  OTHER
+
+  @@schema("app")
+}
+
+enum ResourceType {
+  COLLECTION_CENTER
+  SHELTER
+  COMMUNITY_KITCHEN
+  MEDICAL_POINT
+  VETERINARY_POINT
+  SUPPLY_DISTRIBUTION
+  OTHER
+
+  @@schema("app")
+}
+
+enum ResourceSourceType {
+  COMMUNITY
+  OFFICIAL
+
+  @@schema("app")
+}
+
+enum CommunitySignalValue {
+  CURRENT
+  OUTDATED
+
+  @@schema("app")
+}
+
+enum AbuseReportReason {
+  SPAM
+  FRAUD
+  PRIVACY
+  HARASSMENT
+  DUPLICATE
+  OTHER
+
+  @@schema("app")
+}
+
+enum ModerationActionType {
+  MARK_UNDER_REVIEW
+  HIDE
+  RESTORE
+  MARK_DUPLICATE
+  ARCHIVE
+
+  @@schema("app")
+}
+
+model Profile {
+  id                String             @id @db.Uuid
+  publicAlias       String             @db.VarChar(80)
+  role              ProfileRole        @default(MEMBER)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  publications      Publication[]
+  signals           CommunitySignal[]
+  notes             CommunityNote[]
+  reports           AbuseReport[]
+  moderationActions ModerationAction[]
+  contactAccesses   ContactAccessLog[]
+
+  @@map("profiles")
+  @@schema("app")
+}
+
+model Publication {
+  id                     String               @id @default(uuid()) @db.Uuid
+  authorId               String               @db.Uuid
+  kind                   PublicationKind
+  lifecycle              PublicationLifecycle @default(ACTIVE)
+  moderationState        ModerationState      @default(VISIBLE)
+  title                  String               @db.VarChar(120)
+  summary                String               @db.VarChar(1000)
+  searchText             String               @default("") @db.Text
+  departmentCode         String               @db.VarChar(4)
+  departmentName         String               @db.VarChar(80)
+  municipalityCode       String               @db.VarChar(8)
+  municipalityName       String               @db.VarChar(100)
+  neighborhood           String?              @db.VarChar(160)
+  address                String?              @db.VarChar(160)
+  directions             String?              @db.VarChar(400)
+  googleMapsUrl          String?              @db.VarChar(500)
+  locationVisibility     LocationVisibility   @default(PUBLIC)
+  canonicalPublicationId String?              @db.Uuid
+  expiresAt              DateTime?            @db.Timestamptz(3)
+  createdAt              DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime             @updatedAt @db.Timestamptz(3)
+  lastActivityAt         DateTime             @default(now()) @db.Timestamptz(3)
+  deletedAt              DateTime?            @db.Timestamptz(3)
+  author                 Profile              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  canonicalPublication   Publication?         @relation("PublicationDuplicates", fields: [canonicalPublicationId], references: [id], onDelete: SetNull)
+  duplicates             Publication[]        @relation("PublicationDuplicates")
+  caseReport             CaseReport?
+  aidPost                AidPost?
+  resourcePlace          ResourcePlace?
+  contact                PublicationContact?
+  media                  MediaAsset[]
+  signals                CommunitySignal[]
+  notes                  CommunityNote[]
+  reports                AbuseReport[]
+  moderationActions      ModerationAction[]
+  contactAccesses        ContactAccessLog[]
+
+  @@index([kind, lifecycle, moderationState, lastActivityAt(sort: Desc)])
+  @@index([departmentCode, municipalityCode, kind, lifecycle])
+  @@index([authorId, createdAt(sort: Desc)])
+  @@index([canonicalPublicationId])
+  @@index([expiresAt])
+  @@map("publications")
+  @@schema("app")
+}
+
+model CaseReport {
+  publicationId          String      @id @db.Uuid
+  subjectType            SubjectType
+  caseType               CaseType
+  displayName            String      @db.VarChar(120)
+  approximateAge         Int?
+  description            String      @db.VarChar(1500)
+  distinguishingFeatures String?     @db.VarChar(1000)
+  clothing               String?     @db.VarChar(1000)
+  species                String?     @db.VarChar(160)
+  breed                  String?     @db.VarChar(160)
+  color                  String?     @db.VarChar(160)
+  occurredAt             DateTime    @db.Timestamptz(3)
+  publicationConsent     Boolean
+  publication            Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([subjectType, caseType, occurredAt(sort: Desc)])
+  @@map("case_reports")
+  @@schema("app")
+}
+
+model AidPost {
+  publicationId String       @id @db.Uuid
+  direction     AidDirection
+  category      AidCategory
+  availability  String       @db.VarChar(500)
+  publication   Publication  @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([direction, category])
+  @@map("aid_posts")
+  @@schema("app")
+}
+
+model ResourcePlace {
+  publicationId   String             @id @db.Uuid
+  resourceType    ResourceType
+  openingHours    String             @db.VarChar(500)
+  requirements    String?            @db.VarChar(1000)
+  sourceType      ResourceSourceType @default(COMMUNITY)
+  sourceUrl       String?            @db.VarChar(500)
+  lastConfirmedAt DateTime           @default(now()) @db.Timestamptz(3)
+  publication     Publication        @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([resourceType, lastConfirmedAt(sort: Desc)])
+  @@map("resource_places")
+  @@schema("app")
+}
+
+model PublicationContact {
+  publicationId  String      @id @db.Uuid
+  name           String      @db.VarChar(100)
+  phone          String      @db.VarChar(24)
+  allowsWhatsapp Boolean     @default(true)
+  consent        Boolean
+  publication    Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@map("publication_contacts")
+  @@schema("app")
+}
+
+model MediaAsset {
+  id            String      @id @default(uuid()) @db.Uuid
+  publicationId String      @db.Uuid
+  storagePath   String      @unique @db.VarChar(500)
+  mimeType      String      @db.VarChar(80)
+  sizeBytes     Int
+  altText       String      @db.VarChar(240)
+  position      Int         @default(0)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([publicationId, position])
+  @@map("media_assets")
+  @@schema("app")
+}
+
+model CommunitySignal {
+  id            String               @id @default(uuid()) @db.Uuid
+  publicationId String               @db.Uuid
+  userId        String               @db.Uuid
+  value         CommunitySignalValue
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
+  publication   Publication          @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  user          Profile              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([publicationId, userId])
+  @@index([publicationId, value, updatedAt])
+  @@index([userId])
+  @@map("community_signals")
+  @@schema("app")
+}
+
+model CommunityNote {
+  id            String      @id @default(uuid()) @db.Uuid
+  publicationId String      @db.Uuid
+  authorId      String      @db.Uuid
+  body          String      @db.VarChar(500)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+  deletedAt     DateTime?   @db.Timestamptz(3)
+  publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  author        Profile     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([publicationId, createdAt(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc)])
+  @@map("community_notes")
+  @@schema("app")
+}
+
+model AbuseReport {
+  id            String            @id @default(uuid()) @db.Uuid
+  publicationId String            @db.Uuid
+  reporterId    String            @db.Uuid
+  reason        AbuseReportReason
+  details       String?           @db.VarChar(500)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  resolvedAt    DateTime?         @db.Timestamptz(3)
+  publication   Publication       @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  reporter      Profile           @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([publicationId, reporterId])
+  @@index([publicationId, createdAt])
+  @@index([reporterId])
+  @@map("abuse_reports")
+  @@schema("app")
+}
+
+model ModerationAction {
+  id            String               @id @default(uuid()) @db.Uuid
+  publicationId String               @db.Uuid
+  actorId       String               @db.Uuid
+  action        ModerationActionType
+  reason        String               @db.VarChar(500)
+  previousState ModerationState
+  newState      ModerationState
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  publication   Publication          @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  actor         Profile              @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([publicationId, createdAt(sort: Desc)])
+  @@index([actorId])
+  @@map("moderation_actions")
+  @@schema("app")
+}
+
+model ContactAccessLog {
+  id            String      @id @default(uuid()) @db.Uuid
+  publicationId String      @db.Uuid
+  viewerId      String      @db.Uuid
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  viewer        Profile     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@index([viewerId, createdAt(sort: Desc)])
+  @@index([publicationId, createdAt(sort: Desc)])
+  @@map("contact_access_logs")
+  @@schema("app")
+}
