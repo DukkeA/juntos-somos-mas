@@ -8,15 +8,21 @@ export function SiteFooter() {
         <div>
           <BrandMark />
           <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">
-            Plataforma comunitaria. En una emergencia vital llama al 123 y sigue las indicaciones de
-            las autoridades.
+            Esta información la comparte la comunidad. En una emergencia vital,{' '}
+            <a
+              href="tel:123"
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              llama al 123
+            </a>{' '}
+            y sigue las indicaciones de las autoridades.
           </p>
         </div>
-        <div className="flex gap-5 text-sm">
-          <Link href="/seguridad" className="hover:underline">
+        <div className="flex flex-col items-start text-sm sm:flex-row sm:gap-2">
+          <Link href="/seguridad" className="flex min-h-11 items-center px-2 hover:underline">
             Seguridad y privacidad
           </Link>
-          <Link href="/acerca" className="hover:underline">
+          <Link href="/acerca" className="flex min-h-11 items-center px-2 hover:underline">
             Acerca de
           </Link>
         </div>

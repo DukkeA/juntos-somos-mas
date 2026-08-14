@@ -76,11 +76,11 @@
 
 :root {
   --background: oklch(0.994 0 0);
-  --foreground: oklch(0 0 0);
+  --foreground: oklch(0.2 0.015 125);
   --card: oklch(0.994 0 0);
-  --card-foreground: oklch(0 0 0);
+  --card-foreground: oklch(0.2 0.015 125);
   --popover: oklch(0.9911 0 0);
-  --popover-foreground: oklch(0 0 0);
+  --popover-foreground: oklch(0.2 0.015 125);
   --primary: oklch(0.51 0.075 130.1256);
   --primary-foreground: oklch(0.985 0.001 106.423);
   --secondary: oklch(0.8789 0.0133 130.7936);
@@ -111,7 +111,7 @@
   --font-sans: Plus Jakarta Sans, sans-serif;
   --font-serif: Lora, serif;
   --font-mono: IBM Plex Mono, monospace;
-  --shadow-color: #000000;
+  --shadow-color: oklch(0.24 0.025 125);
   --shadow-opacity: 0.16;
   --shadow-blur: 3px;
   --shadow-spread: 0px;
@@ -163,11 +163,11 @@
   --sidebar-border: oklch(0.2513 0.02 80.2775);
   --sidebar-ring: oklch(0.783 0.0384 132.737);
   --destructive-foreground: oklch(0.9796 0.0017 67.8026);
-  --radius: 1.4rem;
+  --radius: 0.9rem;
   --font-sans: Plus Jakarta Sans, sans-serif;
   --font-serif: Lora, serif;
   --font-mono: IBM Plex Mono, monospace;
-  --shadow-color: #000000;
+  --shadow-color: oklch(0.05 0.01 90);
   --shadow-opacity: 0.35;
   --shadow-blur: 12px;
   --shadow-spread: 0px;
