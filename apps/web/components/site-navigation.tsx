@@ -3,9 +3,26 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Menu, Plus, ShieldCheck } from 'lucide-react';
+import { ArrowRight, FileText, LogOut, Menu, Plus, Search, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group';
+import { Separator } from '@/components/ui/separator';
 import {
   Sheet,
   SheetClose,
@@ -22,17 +39,39 @@ const secondaryLinks = [
   ['Acerca de la plataforma', '/acerca'],
 ] as const;
 
-export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
+type NavigationUser = {
+  name?: string;
+  email?: string;
+  avatarUrl?: string;
+};
+
+function initialsFor(value: string) {
+  const initials = value
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+
+  return initials || 'JS';
+}
+
+export function SiteNavigation({ signedIn, user }: { signedIn: boolean; user?: NavigationUser }) {
   const pathname = usePathname();
-  const accountHref = signedIn ? '/mis-publicaciones' : '/ingresar';
   const currentUser = useQuery({
     queryKey: ['auth', 'me'],
-    queryFn: () => apiFetch<{ role: 'MEMBER' | 'MODERATOR' | 'ADMIN' }>('/auth/me'),
+    queryFn: () =>
+      apiFetch<{
+        role: 'MEMBER' | 'MODERATOR' | 'ADMIN';
+        publicAlias: string;
+      }>('/auth/me'),
     enabled: signedIn,
     staleTime: 5 * 60_000,
   });
   const canModerate = currentUser.data?.role === 'MODERATOR' || currentUser.data?.role === 'ADMIN';
   const panelActive = pathname.startsWith('/moderacion');
+  const accountName = user?.name || currentUser.data?.publicAlias || user?.email || 'Tu cuenta';
 
   return (
     <div className="ml-auto flex items-center gap-2">
@@ -46,27 +85,12 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
         >
           Explorar
         </Button>
-        <Button
-          variant="ghost"
-          className={cn(pathname === accountHref && 'bg-muted text-foreground')}
-          render={
-            <Link href={accountHref} aria-current={pathname === accountHref ? 'page' : undefined} />
-          }
-        >
-          {signedIn ? 'Mis publicaciones' : 'Ingresar'}
-        </Button>
+        {!signedIn && (
+          <Button variant="ghost" render={<Link href="/ingresar" />}>
+            Ingresar
+          </Button>
+        )}
       </nav>
-
-      {canModerate && (
-        <Button
-          variant="outline"
-          className={cn('hidden md:inline-flex', panelActive && 'bg-muted text-foreground')}
-          render={<Link href="/moderacion" aria-current={panelActive ? 'page' : undefined} />}
-        >
-          <ShieldCheck data-icon="inline-start" />
-          Panel
-        </Button>
-      )}
 
       <Button
         className="hidden sm:inline-flex"
@@ -75,6 +99,61 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
         <Plus data-icon="inline-start" />
         Publicar
       </Button>
+
+      {signedIn && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                className="rounded-full"
+                aria-label={`Abrir menú de ${accountName}`}
+              />
+            }
+          >
+            <Avatar>
+              {user?.avatarUrl && (
+                <AvatarImage
+                  src={user.avatarUrl}
+                  alt={`Foto de ${accountName}`}
+                  referrerPolicy="no-referrer"
+                />
+              )}
+              <AvatarFallback>{initialsFor(accountName)}</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
+                <span className="truncate font-semibold text-foreground">{accountName}</span>
+                {user?.email && <span className="truncate font-normal">{user.email}</span>}
+              </DropdownMenuLabel>
+              <DropdownMenuItem render={<Link href="/mis-publicaciones" />}>
+                <FileText />
+                Mis publicaciones
+              </DropdownMenuItem>
+              {canModerate && (
+                <DropdownMenuItem
+                  render={
+                    <Link href="/moderacion" aria-current={panelActive ? 'page' : undefined} />
+                  }
+                >
+                  <ShieldCheck />
+                  Administrar
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <form action="/auth/signout" method="post">
+              <DropdownMenuItem render={<button type="submit" className="w-full" />}>
+                <LogOut />
+                Cerrar sesión
+              </DropdownMenuItem>
+            </form>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
 
       <div className="md:hidden">
         <Sheet>
@@ -88,6 +167,24 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
                 Encuentra información o comparte una actualización.
               </SheetDescription>
             </SheetHeader>
+            <form action="/buscar" role="search" className="px-4 pb-3">
+              <InputGroup className="h-11 rounded-lg">
+                <InputGroupAddon>
+                  <Search aria-hidden="true" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  name="q"
+                  type="search"
+                  aria-label="Buscar personas, mascotas, ayudas o lugares"
+                  placeholder="Buscar información"
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton type="submit" size="icon-sm" aria-label="Buscar">
+                    <ArrowRight />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+            </form>
             <nav className="flex flex-col px-4" aria-label="Navegación móvil">
               <SheetClose
                 render={
@@ -113,38 +210,19 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
               >
                 Publicar información
               </SheetClose>
-              <SheetClose
-                render={
-                  <Link
-                    href={accountHref}
-                    aria-current={pathname === accountHref ? 'page' : undefined}
-                    className={cn(
-                      'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
-                      pathname === accountHref && 'bg-muted',
-                    )}
-                  />
-                }
-              >
-                {signedIn ? 'Mis publicaciones' : 'Ingresar'}
-              </SheetClose>
-              {canModerate && (
+              {!signedIn && (
                 <SheetClose
                   render={
                     <Link
-                      href="/moderacion"
-                      aria-current={panelActive ? 'page' : undefined}
-                      className={cn(
-                        'flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
-                        panelActive && 'bg-muted',
-                      )}
+                      href="/ingresar"
+                      className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                     />
                   }
                 >
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                  Panel de moderación
+                  Ingresar
                 </SheetClose>
               )}
-              <div className="my-3 border-t" />
+              <Separator className="my-3" />
               {secondaryLinks.map(([label, href]) => (
                 <SheetClose
                   key={href}

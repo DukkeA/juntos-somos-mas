@@ -1,6 +1,13 @@
 import Link from 'next/link';
+import { ArrowRight, Search } from 'lucide-react';
 import { BrandMark } from '@/components/brand-mark';
 import { SiteNavigation } from '@/components/site-navigation';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group';
 import { createClient } from '@/lib/supabase/server';
 
 export async function SiteHeader() {
@@ -8,6 +15,19 @@ export async function SiteHeader() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const metadata = user?.user_metadata ?? {};
+  const name =
+    typeof metadata.full_name === 'string'
+      ? metadata.full_name
+      : typeof metadata.name === 'string'
+        ? metadata.name
+        : user?.email;
+  const avatarUrl =
+    typeof metadata.avatar_url === 'string'
+      ? metadata.avatar_url
+      : typeof metadata.picture === 'string'
+        ? metadata.picture
+        : undefined;
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/96">
@@ -26,7 +46,33 @@ export async function SiteHeader() {
         <Link href="/" aria-label="Ir al inicio" className="shrink-0">
           <BrandMark />
         </Link>
-        <SiteNavigation signedIn={Boolean(user)} />
+        <form
+          action="/buscar"
+          role="search"
+          aria-label="Buscar publicaciones"
+          className="hidden min-w-0 flex-1 lg:block"
+        >
+          <InputGroup className="mx-auto h-11 max-w-xl rounded-lg">
+            <InputGroupAddon>
+              <Search aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              name="q"
+              type="search"
+              aria-label="Buscar personas, mascotas, ayudas o lugares"
+              placeholder="Buscar personas, mascotas, ayudas o lugares"
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton type="submit" size="icon-sm" aria-label="Buscar">
+                <ArrowRight />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </form>
+        <SiteNavigation
+          signedIn={Boolean(user)}
+          user={user ? { name, email: user.email, avatarUrl } : undefined}
+        />
       </div>
     </header>
   );
