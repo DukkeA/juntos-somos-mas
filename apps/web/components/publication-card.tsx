@@ -18,9 +18,9 @@ export function PublicationCard({ item }: { item: PublicationSummary }) {
   return (
     <Link
       href={`/publicaciones/${item.id}`}
-      className="group block rounded-[var(--radius)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
+      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
     >
-      <Card className="h-full transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+      <Card className="h-full transition-shadow duration-200 group-hover:shadow-md">
         <CardHeader>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{descriptor(item)}</Badge>

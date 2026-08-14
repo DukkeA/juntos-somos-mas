@@ -18,13 +18,13 @@ export function LatestPublications() {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-56 rounded-2xl" />
+          <Skeleton key={i} className="h-56 rounded-xl" />
         ))}
       </div>
     );
   if (query.isError)
     return (
-      <div className="rounded-2xl border border-dashed bg-muted/30 p-8 text-center">
+      <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center">
         <AlertCircle className="mx-auto size-6 text-muted-foreground" />
         <p className="mt-3 font-medium">Aún no podemos cargar publicaciones.</p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -37,7 +37,7 @@ export function LatestPublications() {
     );
   if (!query.data.items.length)
     return (
-      <div className="rounded-2xl border border-dashed bg-muted/30 p-8 text-center">
+      <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center">
         <p className="font-medium">Todavía no hay publicaciones activas.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Puedes ser la primera persona en compartir información útil.
