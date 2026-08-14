@@ -3,6 +3,7 @@ import { EyeOff, Plus, RefreshCw, Search, SearchCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LatestPublications } from '@/components/latest-publications';
+import { AnnouncementCarousel } from '@/components/announcement-carousel';
 
 const guidance = [
   {
@@ -68,6 +69,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <AnnouncementCarousel />
 
       <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-4">

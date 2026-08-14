@@ -58,6 +58,15 @@ export function ImageAttachmentPicker({
     onChange(value.slice(0, maxFiles));
   }, [maxFiles, onChange, value]);
 
+  useEffect(() => {
+    const active = new Set(value.map((item) => item.previewUrl));
+    previewUrls.current.forEach((url) => {
+      if (active.has(url)) return;
+      URL.revokeObjectURL(url);
+      previewUrls.current.delete(url);
+    });
+  }, [value]);
+
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     setError('');

@@ -1,0 +1,338 @@
+'use client';
+
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Archive, Loader2, Megaphone, Send, Trash2 } from 'lucide-react';
+import {
+  createAnnouncementSchema,
+  type AnnouncementSummary,
+  type CreateAnnouncementInput,
+} from '@juntos/shared';
+import { apiFetch } from '@/lib/api';
+import { FilterSelect } from '@/components/filter-select';
+import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
+import { SensitiveImage } from '@/components/sensitive-image';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
+
+function localDateTime(date = new Date()) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+const statusLabels = {
+  DRAFT: 'Borrador',
+  PUBLISHED: 'Publicado',
+  ARCHIVED: 'Archivado',
+} as const;
+
+export function AnnouncementsManager() {
+  const client = useQueryClient();
+  const [status, setStatus] = useState('DRAFT');
+  const [images, setImages] = useState<ImageAttachment[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [message, setMessage] = useState('');
+  const announcements = useQuery({
+    queryKey: ['announcements-manage'],
+    queryFn: () => apiFetch<AnnouncementSummary[]>('/announcements/manage'),
+  });
+  const create = useMutation({
+    mutationFn: async (input: CreateAnnouncementInput) => {
+      const announcement = await apiFetch<AnnouncementSummary>('/announcements', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      const image = images[0];
+      if (!image) return { announcement, imageError: null };
+      try {
+        const body = new FormData();
+        body.append('file', image.file);
+        body.append('altText', image.altText);
+        body.append('isSensitive', String(image.isSensitive));
+        const updated = await apiFetch<AnnouncementSummary>(
+          `/announcements/${announcement.id}/image`,
+          { method: 'POST', body },
+        );
+        return { announcement: updated, imageError: null };
+      } catch (error) {
+        return {
+          announcement,
+          imageError: error instanceof Error ? error.message : 'No pudimos subir la imagen.',
+        };
+      }
+    },
+    onSuccess: ({ imageError }) => {
+      void client.invalidateQueries({ queryKey: ['announcements-manage'] });
+      void client.invalidateQueries({ queryKey: ['announcements'] });
+      setImages([]);
+      setMessage(
+        imageError
+          ? `El anuncio se creó, pero la imagen falló: ${imageError}`
+          : 'Anuncio guardado correctamente.',
+      );
+    },
+    onError: (error: Error) => setErrors([error.message]),
+  });
+  const action = useMutation({
+    mutationFn: ({ id, nextStatus }: { id: string; nextStatus?: string }) =>
+      nextStatus
+        ? apiFetch(`/announcements/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: nextStatus }),
+          })
+        : apiFetch(`/announcements/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['announcements-manage'] });
+      void client.invalidateQueries({ queryKey: ['announcements'] });
+    },
+  });
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setErrors([]);
+    setMessage('');
+    const form = new FormData(event.currentTarget);
+    const startsAt = text(form, 'startsAt');
+    const endsAt = text(form, 'endsAt');
+    if (!startsAt) {
+      setErrors(['Selecciona cuándo debe comenzar a mostrarse.']);
+      return;
+    }
+    const startDate = new Date(startsAt);
+    const endDate = endsAt ? new Date(endsAt) : null;
+    if (Number.isNaN(startDate.getTime()) || (endDate && Number.isNaN(endDate.getTime()))) {
+      setErrors(['Revisa las fechas de vigencia del anuncio.']);
+      return;
+    }
+    const parsed = createAnnouncementSchema.safeParse({
+      title: text(form, 'title'),
+      body: text(form, 'body'),
+      linkUrl: text(form, 'linkUrl'),
+      linkLabel: text(form, 'linkLabel'),
+      status,
+      position: Number(text(form, 'position') || 0),
+      startsAt: startDate.toISOString(),
+      endsAt: endDate ? endDate.toISOString() : '',
+    });
+    if (!parsed.success) {
+      setErrors([...new Set(parsed.error.issues.map((issue) => issue.message))].slice(0, 6));
+      return;
+    }
+    create.mutate(parsed.data);
+  };
+
+  if (announcements.isError) {
+    return (
+      <div className="rounded-2xl border border-dashed p-8">
+        <p className="font-bold">No tienes acceso al panel editorial.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Solo moderadores y administradores pueden gestionar anuncios.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-10">
+      <form onSubmit={submit} className="rounded-2xl border bg-card p-5 sm:p-7">
+        <FieldSet>
+          <FieldLegend>Crear anuncio</FieldLegend>
+          <FieldDescription>
+            Se mostrará en el inicio únicamente si está publicado y dentro de sus fechas de
+            vigencia.
+          </FieldDescription>
+          <FieldGroup className="mt-6 grid gap-5 sm:grid-cols-2">
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="announcement-title">Título</FieldLabel>
+              <Input id="announcement-title" name="title" required minLength={5} maxLength={120} />
+            </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="announcement-body">Mensaje</FieldLabel>
+              <Textarea
+                id="announcement-body"
+                name="body"
+                required
+                minLength={10}
+                maxLength={500}
+                rows={4}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="announcement-link">Enlace opcional</FieldLabel>
+              <Input id="announcement-link" name="linkUrl" type="url" maxLength={500} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="announcement-link-label">Texto del enlace</FieldLabel>
+              <Input id="announcement-link-label" name="linkLabel" maxLength={60} />
+            </Field>
+            <Field>
+              <FieldLabel>Estado inicial</FieldLabel>
+              <FilterSelect
+                value={status}
+                onChange={setStatus}
+                label="Selecciona"
+                options={[
+                  { value: 'DRAFT', label: 'Borrador' },
+                  { value: 'PUBLISHED', label: 'Publicado' },
+                ]}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="announcement-position">Prioridad</FieldLabel>
+              <Input
+                id="announcement-position"
+                name="position"
+                type="number"
+                min={0}
+                max={100}
+                defaultValue={0}
+              />
+              <FieldDescription>
+                0 aparece primero; los números mayores van después.
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="announcement-start">Mostrar desde</FieldLabel>
+              <Input
+                id="announcement-start"
+                name="startsAt"
+                type="datetime-local"
+                required
+                defaultValue={localDateTime()}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="announcement-end">Mostrar hasta</FieldLabel>
+              <Input id="announcement-end" name="endsAt" type="datetime-local" />
+              <FieldDescription>Déjalo vacío si no tiene fecha de cierre.</FieldDescription>
+            </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel>Imagen opcional</FieldLabel>
+              <ImageAttachmentPicker value={images} onChange={setImages} maxFiles={1} />
+            </Field>
+          </FieldGroup>
+        </FieldSet>
+        {errors.length > 0 && (
+          <FieldError className="mt-5">
+            <ul className="list-disc pl-5">
+              {errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          </FieldError>
+        )}
+        {message && (
+          <p role="status" className="mt-5 rounded-xl bg-muted p-3 text-sm">
+            {message}
+          </p>
+        )}
+        <Button type="submit" className="mt-6" disabled={create.isPending}>
+          {create.isPending ? <Loader2 className="animate-spin" /> : <Megaphone />}
+          Guardar anuncio
+        </Button>
+      </form>
+
+      <section aria-labelledby="managed-announcements-title">
+        <h2 id="managed-announcements-title" className="text-xl font-bold">
+          Anuncios existentes
+        </h2>
+        {announcements.isPending ? (
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-2xl" />
+          </div>
+        ) : announcements.data?.length ? (
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {announcements.data.map((announcement) => (
+              <Card key={announcement.id} className="overflow-hidden">
+                {announcement.image?.url && (
+                  <SensitiveImage
+                    src={announcement.image.url}
+                    alt={announcement.image.altText}
+                    isSensitive={announcement.image.isSensitive}
+                    className="aspect-[16/9] rounded-none border-b"
+                  />
+                )}
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-3">
+                    <Badge variant={announcement.status === 'PUBLISHED' ? 'default' : 'secondary'}>
+                      {statusLabels[announcement.status]}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      Prioridad {announcement.position}
+                    </span>
+                  </div>
+                  <CardTitle className="mt-2 text-lg">{announcement.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
+                    {announcement.body}
+                  </p>
+                </CardContent>
+                <CardFooter className="mt-auto flex-wrap gap-2">
+                  {announcement.status !== 'PUBLISHED' && (
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        action.mutate({ id: announcement.id, nextStatus: 'PUBLISHED' })
+                      }
+                    >
+                      <Send /> Publicar
+                    </Button>
+                  )}
+                  {announcement.status === 'PUBLISHED' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => action.mutate({ id: announcement.id, nextStatus: 'DRAFT' })}
+                    >
+                      Pasar a borrador
+                    </Button>
+                  )}
+                  {announcement.status !== 'ARCHIVED' && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => action.mutate({ id: announcement.id, nextStatus: 'ARCHIVED' })}
+                    >
+                      <Archive /> Archivar
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => {
+                      if (window.confirm('¿Eliminar este anuncio de forma permanente?'))
+                        action.mutate({ id: announcement.id });
+                    }}
+                  >
+                    <Trash2 /> Eliminar
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+            Aún no hay anuncios creados.
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
