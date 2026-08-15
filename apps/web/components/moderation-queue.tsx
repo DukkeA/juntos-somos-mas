@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -13,6 +14,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Spinner } from '@/components/ui/spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 type QueueItem = {
   id: string;
@@ -23,6 +25,7 @@ type QueueItem = {
 };
 export function ModerationQueue() {
   const client = useQueryClient();
+  const [feedback, setFeedback] = useState<{ tone: 'status' | 'error'; text: string } | null>(null);
   const queue = useQuery({
     queryKey: ['moderation-queue'],
     queryFn: () => apiFetch<QueueItem[]>('/moderation/queue'),
@@ -33,7 +36,18 @@ export function ModerationQueue() {
         method: 'POST',
         body: JSON.stringify({ reason: 'Revisión manual de moderación' }),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['moderation-queue'] }),
+    onMutate: () => setFeedback(null),
+    onSuccess: (_, variables) => {
+      void client.invalidateQueries({ queryKey: ['moderation-queue'] });
+      setFeedback({
+        tone: 'status',
+        text:
+          variables.action === 'HIDE'
+            ? 'La publicación se ocultó.'
+            : 'La publicación permanecerá visible.',
+      });
+    },
+    onError: (error: Error) => setFeedback({ tone: 'error', text: error.message }),
   });
   if (queue.isPending)
     return (
@@ -66,6 +80,14 @@ export function ModerationQueue() {
     );
   return (
     <div className="flex flex-col gap-4">
+      {feedback && (
+        <Alert
+          role={feedback.tone === 'error' ? 'alert' : 'status'}
+          variant={feedback.tone === 'error' ? 'destructive' : 'default'}
+        >
+          <AlertDescription>{feedback.text}</AlertDescription>
+        </Alert>
+      )}
       {queue.data.map((item) => (
         <Card key={item.id}>
           <CardHeader>
@@ -88,12 +110,14 @@ export function ModerationQueue() {
           <CardFooter className="gap-2">
             <Button
               variant="destructive"
+              disabled={action.isPending}
               onClick={() => action.mutate({ id: item.id, action: 'HIDE' })}
             >
               <EyeOff data-icon="inline-start" /> Ocultar
             </Button>
             <Button
               variant="outline"
+              disabled={action.isPending}
               onClick={() => action.mutate({ id: item.id, action: 'RESTORE' })}
             >
               <Eye data-icon="inline-start" /> Mantener visible

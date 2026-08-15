@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -56,6 +56,7 @@ export function PublicationForm() {
   const [images, setImages] = useState<ImageAttachment[]>([]);
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [locationPoint, setLocationPoint] = useState<PublicationLocationPoint | null>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
   const maxImages = kind === 'CASE' ? 3 : 1;
   const mutation = useMutation({
     mutationFn: async (payload: CreatePublicationInput) => {
@@ -89,7 +90,10 @@ export function PublicationForm() {
       }
       router.push(`/publicaciones/${data.id}`);
     },
-    onError: (error: Error) => setErrors([error.message]),
+    onError: (error: Error) => {
+      setErrors([error.message]);
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
+    },
   });
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -176,6 +180,7 @@ export function PublicationForm() {
     const parsed = createPublicationSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors([...new Set(parsed.error.issues.map((issue) => issue.message))].slice(0, 6));
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
     mutation.mutate(parsed.data);
@@ -353,7 +358,8 @@ export function PublicationForm() {
         </AlertDescription>
       </Alert>
       {errors.length > 0 && (
-        <FieldError>
+        <FieldError ref={errorSummaryRef} tabIndex={-1} role="alert">
+          <p className="mb-2 font-semibold">Revisa la información antes de continuar:</p>
           <ul className="list-disc pl-5">
             {errors.map((error) => (
               <li key={error}>{error}</li>

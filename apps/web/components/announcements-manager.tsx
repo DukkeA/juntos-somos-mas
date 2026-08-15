@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, Megaphone, Send } from 'lucide-react';
 import {
@@ -49,6 +49,7 @@ export function AnnouncementsManager() {
   const [images, setImages] = useState<ImageAttachment[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
   const announcements = useQuery({
     queryKey: ['announcements-manage'],
     queryFn: () => apiFetch<AnnouncementSummary[]>('/announcements/manage'),
@@ -88,7 +89,10 @@ export function AnnouncementsManager() {
           : 'Anuncio guardado correctamente.',
       );
     },
-    onError: (error: Error) => setErrors([error.message]),
+    onError: (error: Error) => {
+      setErrors([error.message]);
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
+    },
   });
   const action = useMutation({
     mutationFn: ({ id, nextStatus }: { id: string; nextStatus?: string }) =>
@@ -98,9 +102,18 @@ export function AnnouncementsManager() {
             body: JSON.stringify({ status: nextStatus }),
           })
         : apiFetch(`/announcements/${id}`, { method: 'DELETE' }),
+    onMutate: () => {
+      setErrors([]);
+      setMessage('');
+    },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['announcements-manage'] });
       void client.invalidateQueries({ queryKey: ['announcements'] });
+      setMessage('El anuncio se actualizó correctamente.');
+    },
+    onError: (error: Error) => {
+      setErrors([error.message]);
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
     },
   });
 
@@ -111,6 +124,7 @@ export function AnnouncementsManager() {
     const form = new FormData(event.currentTarget);
     if (!startsAt) {
       setErrors(['Selecciona cuándo debe comenzar a mostrarse.']);
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
     const parsed = createAnnouncementSchema.safeParse({
@@ -125,6 +139,7 @@ export function AnnouncementsManager() {
     });
     if (!parsed.success) {
       setErrors([...new Set(parsed.error.issues.map((issue) => issue.message))].slice(0, 6));
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
     create.mutate(parsed.data);
@@ -234,7 +249,8 @@ export function AnnouncementsManager() {
           </FieldGroup>
         </FieldSet>
         {errors.length > 0 && (
-          <FieldError className="mt-5">
+          <FieldError ref={errorSummaryRef} tabIndex={-1} role="alert" className="mt-5">
+            <p className="mb-2 font-semibold">Revisa la información del anuncio:</p>
             <ul className="list-disc pl-5">
               {errors.map((error) => (
                 <li key={error}>{error}</li>
@@ -298,6 +314,7 @@ export function AnnouncementsManager() {
                   {announcement.status !== 'PUBLISHED' && (
                     <Button
                       size="sm"
+                      disabled={action.isPending}
                       onClick={() =>
                         action.mutate({ id: announcement.id, nextStatus: 'PUBLISHED' })
                       }
@@ -309,6 +326,7 @@ export function AnnouncementsManager() {
                     <Button
                       size="sm"
                       variant="outline"
+                      disabled={action.isPending}
                       onClick={() => action.mutate({ id: announcement.id, nextStatus: 'DRAFT' })}
                     >
                       Pasar a borrador
@@ -318,6 +336,7 @@ export function AnnouncementsManager() {
                     <Button
                       size="sm"
                       variant="ghost"
+                      disabled={action.isPending}
                       onClick={() => action.mutate({ id: announcement.id, nextStatus: 'ARCHIVED' })}
                     >
                       <Archive data-icon="inline-start" /> Archivar
