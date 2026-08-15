@@ -136,9 +136,6 @@ export function LocationMapPicker({
             {resolving ? 'Revisando…' : 'Usar enlace'}
           </Button>
         </div>
-        <FieldDescription>
-          Acepta enlaces completos o cortos. El mapa libre no necesita una clave de Google.
-        </FieldDescription>
       </Field>
 
       <div className="border-border bg-muted/25 overflow-hidden rounded-xl border">
