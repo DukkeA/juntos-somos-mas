@@ -12,10 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { LocationMapPicker, type PublicationLocationPoint } from '@/components/location-map-picker';
 
 export function EditPublicationForm({ id }: { id: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
+  const [locationPoint, setLocationPoint] = useState<PublicationLocationPoint | null | undefined>(
+    undefined,
+  );
   const query = useQuery({
     queryKey: ['publication', id],
     queryFn: () => apiFetch<PublicationDetail>(`/publications/${id}`),
@@ -37,6 +41,19 @@ export function EditPublicationForm({ id }: { id: string }) {
       </Empty>
     );
   const item = query.data;
+  const initialLocationPoint: PublicationLocationPoint | null =
+    item.latitude != null &&
+    item.longitude != null &&
+    item.locationSource != null &&
+    item.locationPrecision != null
+      ? {
+          latitude: item.latitude,
+          longitude: item.longitude,
+          source: item.locationSource,
+          precision: item.locationPrecision,
+        }
+      : null;
+  const selectedLocationPoint = locationPoint === undefined ? initialLocationPoint : locationPoint;
   return (
     <form
       className="flex flex-col gap-6"
@@ -51,6 +68,10 @@ export function EditPublicationForm({ id }: { id: string }) {
             address: String(form.get('address')),
             directions: String(form.get('directions')),
             googleMapsUrl: String(form.get('googleMapsUrl')),
+            latitude: selectedLocationPoint?.latitude ?? null,
+            longitude: selectedLocationPoint?.longitude ?? null,
+            source: selectedLocationPoint?.source ?? null,
+            precision: selectedLocationPoint?.precision ?? null,
           },
         });
       }}
@@ -103,15 +124,16 @@ export function EditPublicationForm({ id }: { id: string }) {
             rows={3}
           />
         </Field>
-        <Field>
-          <FieldLabel htmlFor="googleMapsUrl">Enlace de Google Maps</FieldLabel>
-          <Input
-            id="googleMapsUrl"
-            name="googleMapsUrl"
-            type="url"
-            defaultValue={item.googleMapsUrl ?? ''}
-          />
-        </Field>
+        <LocationMapPicker
+          value={selectedLocationPoint}
+          onChange={setLocationPoint}
+          defaultGoogleMapsUrl={item.googleMapsUrl ?? ''}
+          privacyMessage={
+            selectedLocationPoint?.precision === 'EXACT'
+              ? 'Los puntos exactos no aparecen en el mapa público general.'
+              : 'Prefiere una referencia aproximada si el punto exacto puede poner a alguien en riesgo.'
+          }
+        />
       </FieldGroup>
       {error && <FieldError>{error}</FieldError>}
       <div className="flex gap-3">

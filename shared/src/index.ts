@@ -76,7 +76,7 @@ const optionalLongText = z
   .optional()
   .or(z.literal(""));
 
-export const googleMapsUrlSchema = z
+export const requiredGoogleMapsUrlSchema = z
   .url("Ingresa un enlace válido")
   .refine((value) => {
     const host = new URL(value).hostname.toLowerCase();
@@ -87,9 +87,15 @@ export const googleMapsUrlSchema = z
       host === "www.google.com" ||
       host.endsWith(".google.com")
     );
-  }, "El enlace debe ser de Google Maps")
+  }, "El enlace debe ser de Google Maps");
+
+export const googleMapsUrlSchema = requiredGoogleMapsUrlSchema
   .optional()
   .or(z.literal(""));
+
+export const resolveGoogleMapsLinkSchema = z.object({
+  url: requiredGoogleMapsUrlSchema,
+});
 
 const locationInputFields = {
   departmentCode: z.string().trim().min(1, "Selecciona un departamento").max(4),
@@ -109,10 +115,10 @@ const locationInputFields = {
 
 function validateCoordinatePair(
   location: {
-    latitude?: number;
-    longitude?: number;
-    source?: (typeof locationSources)[number];
-    precision?: (typeof locationPrecisions)[number];
+    latitude?: number | null;
+    longitude?: number | null;
+    source?: (typeof locationSources)[number] | null;
+    precision?: (typeof locationPrecisions)[number] | null;
   },
   context: z.RefinementCtx,
 ) {
@@ -123,7 +129,10 @@ function validateCoordinatePair(
     location.precision,
   ];
   const supplied = values.filter((value) => value !== undefined).length;
-  if (supplied !== 0 && supplied !== values.length) {
+  const allNull = values.every((value) => value === null);
+  const hasNull = values.some((value) => value === null);
+  const validCompletePair = supplied === values.length && (allNull || !hasNull);
+  if (supplied !== 0 && !validCompletePair) {
     context.addIssue({
       code: "custom",
       message: "Confirma el punto, su origen y su precisión",
@@ -140,6 +149,12 @@ export const locationInputSchema = locationInputObject.superRefine(
 
 const partialLocationInputSchema = locationInputObject
   .partial()
+  .extend({
+    latitude: locationInputFields.latitude.nullable(),
+    longitude: locationInputFields.longitude.nullable(),
+    source: locationInputFields.source.nullable(),
+    precision: locationInputFields.precision.nullable(),
+  })
   .superRefine(validateCoordinatePair);
 
 const basePublicationInputSchema = z.object({
@@ -327,6 +342,9 @@ export type CreatePublicationInput = z.infer<typeof createPublicationSchema>;
 export type UpdatePublicationInput = z.infer<typeof updatePublicationSchema>;
 export type PublicationFilters = z.infer<typeof publicationFiltersSchema>;
 export type MapPublicationFilters = z.infer<typeof mapPublicationFiltersSchema>;
+export type ResolveGoogleMapsLinkInput = z.infer<
+  typeof resolveGoogleMapsLinkSchema
+>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
 export type CommunitySignalInput = z.infer<typeof communitySignalInputSchema>;
 export type CommunityNoteInput = z.infer<typeof communityNoteInputSchema>;

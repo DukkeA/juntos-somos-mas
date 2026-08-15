@@ -22,6 +22,7 @@ import {
   createPublicationSchema,
   mapPublicationFiltersSchema,
   publicationFiltersSchema,
+  resolveGoogleMapsLinkSchema,
   updatePublicationSchema,
   type AbuseReportInput,
   type CommunityNoteInput,
@@ -29,6 +30,7 @@ import {
   type CreatePublicationInput,
   type MapPublicationFilters,
   type PublicationFilters,
+  type ResolveGoogleMapsLinkInput,
   type UpdatePublicationInput,
 } from '@juntos/shared';
 import type { AuthenticatedRequest } from '../auth/auth-user';
@@ -64,6 +66,15 @@ export class PublicationsController {
     filters: MapPublicationFilters,
   ) {
     return this.publications.map(filters);
+  }
+
+  @ApiBearerAuth()
+  @Post('location/resolve')
+  resolveLocationLink(
+    @Body(new ZodValidationPipe(resolveGoogleMapsLinkSchema))
+    input: ResolveGoogleMapsLinkInput,
+  ) {
+    return this.publications.resolveLocationLink(input.url);
   }
 
   @Public()

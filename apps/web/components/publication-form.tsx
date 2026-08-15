@@ -33,6 +33,7 @@ import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-
 import { DateTimePicker } from '@/components/date-time-picker';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Spinner } from '@/components/ui/spinner';
+import { LocationMapPicker, type PublicationLocationPoint } from '@/components/location-map-picker';
 
 type Kind = 'CASE' | 'AID' | 'RESOURCE';
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
@@ -54,6 +55,7 @@ export function PublicationForm() {
   const [errors, setErrors] = useState<string[]>([]);
   const [images, setImages] = useState<ImageAttachment[]>([]);
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const [locationPoint, setLocationPoint] = useState<PublicationLocationPoint | null>(null);
   const maxImages = kind === 'CASE' ? 3 : 1;
   const mutation = useMutation({
     mutationFn: async (payload: CreatePublicationInput) => {
@@ -110,9 +112,12 @@ export function PublicationForm() {
       directions: text(form, 'directions'),
       googleMapsUrl: text(form, 'googleMapsUrl'),
       visibility:
-        kind === 'RESOURCE' || (kind === 'CASE' && caseType === 'MISSING')
+        kind === 'RESOURCE' ||
+        (kind === 'CASE' && caseType === 'MISSING') ||
+        (kind === 'AID' && locationPoint?.precision !== 'EXACT')
           ? 'PUBLIC'
           : 'AUTHENTICATED',
+      ...(locationPoint ?? {}),
     } as const;
     const base = {
       kind,
@@ -281,7 +286,7 @@ export function PublicationForm() {
           La ubicación exacta de una persona o mascota encontrada y de una ayuda se protege hasta
           que alguien inicia sesión.
         </FieldDescription>
-        <FieldGroup className="grid gap-5 sm:grid-cols-2">
+        <FieldGroup className="mb-6 grid gap-5 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="department">Departamento</FieldLabel>
             <FilterSelect
@@ -299,11 +304,18 @@ export function PublicationForm() {
             <FieldLabel htmlFor="directions">Indicaciones de llegada</FieldLabel>
             <Textarea id="directions" name="directions" rows={3} maxLength={400} />
           </Field>
-          <Field className="sm:col-span-2">
-            <FieldLabel htmlFor="googleMapsUrl">Enlace de Google Maps (opcional)</FieldLabel>
-            <Input id="googleMapsUrl" name="googleMapsUrl" type="url" />
-          </Field>
         </FieldGroup>
+        <LocationMapPicker
+          value={locationPoint}
+          onChange={setLocationPoint}
+          privacyMessage={
+            kind === 'CASE' && caseType === 'FOUND'
+              ? 'El punto de una persona o mascota encontrada solo se muestra a usuarios identificados.'
+              : locationPoint?.precision === 'EXACT'
+                ? 'Los puntos exactos no aparecen en el mapa público general.'
+                : 'Usa una ubicación aproximada cuando publicar el punto exacto pueda poner a alguien en riesgo.'
+          }
+        />
       </FieldSet>
       <FieldSet>
         <FieldLegend>5. Contacto</FieldLegend>

@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/refs, react-hooks/set-state-in-effect -- MapLibre is imperative; these refs keep handlers current without recreating maps and layers. */
+
 import * as MapLibreGL from 'maplibre-gl';
 import type { MarkerOptions, PopupOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';

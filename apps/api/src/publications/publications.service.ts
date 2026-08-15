@@ -20,6 +20,7 @@ import type { AuthUser } from '../auth/auth-user';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { resolveGoogleMapsLink } from './google-maps-link';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -50,6 +51,20 @@ export class PublicationsService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
   ) {}
+
+  async resolveLocationLink(url: string) {
+    try {
+      return await resolveGoogleMapsLink(url);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.name === 'TimeoutError'
+          ? 'Google Maps tardó demasiado en responder'
+          : error instanceof Error
+            ? error.message
+            : 'No pudimos revisar el enlace de Google Maps';
+      throw new BadRequestException(message);
+    }
+  }
 
   async list(filters: PublicationFilters, authenticated = false) {
     const db = this.prisma.db;
