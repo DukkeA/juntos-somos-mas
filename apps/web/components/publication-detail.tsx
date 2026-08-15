@@ -21,7 +21,7 @@ import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -146,27 +146,29 @@ export function PublicationDetail({ id }: { id: string }) {
             </span>
           </div>
           {item.media?.length > 0 && (
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            <div className="mt-7 flex flex-col gap-3">
               {item.media.map(
-                (media) =>
+                (media, index) =>
                   media.url && (
                     <SensitiveImage
                       key={media.id}
                       src={media.url}
                       alt={media.altText}
                       isSensitive={media.isSensitive}
-                      className="aspect-[4/3] rounded-xl"
+                      className="aspect-[4/3] w-full rounded-xl"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      sizes="(max-width: 1024px) 100vw, 640px"
                     />
                   ),
               )}
             </div>
           )}
           <div className="prose-content mt-8">
-            <h2>Información</h2>
+            <h2>Resumen</h2>
             <p>{item.summary}</p>
             {item.case && (
               <>
-                <h3>Descripción</h3>
+                <h3>Descripción detallada</h3>
                 <p>{item.case.description}</p>
               </>
             )}
@@ -304,17 +306,30 @@ export function PublicationDetail({ id }: { id: string }) {
           <Card>
             <CardHeader>
               <CardTitle>¿La información sigue vigente?</CardTitle>
-              <p className="text-sm text-muted-foreground">
+              <CardDescription>
                 Las señales de las últimas 24 horas orientan a otras personas.
-              </p>
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={() => signal.mutate('CURRENT')}>
-                <ThumbsUp /> Confirmo <span className="sr-only">({item.signalCounts.current})</span>
+              <Button
+                variant="outline"
+                onClick={() => signal.mutate('CURRENT')}
+                aria-label={`Marcar como vigente. ${item.signalCounts.current} ${item.signalCounts.current === 1 ? 'voto positivo' : 'votos positivos'}`}
+              >
+                <ThumbsUp data-icon="inline-start" /> Vigente
+                <Badge variant="secondary" className="ml-auto">
+                  {item.signalCounts.current}
+                </Badge>
               </Button>
-              <Button variant="outline" onClick={() => signal.mutate('OUTDATED')}>
-                <ThumbsDown /> Dudosa{' '}
-                <span className="sr-only">({item.signalCounts.outdated})</span>
+              <Button
+                variant="outline"
+                onClick={() => signal.mutate('OUTDATED')}
+                aria-label={`Marcar como desactualizada. ${item.signalCounts.outdated} ${item.signalCounts.outdated === 1 ? 'voto negativo' : 'votos negativos'}`}
+              >
+                <ThumbsDown data-icon="inline-start" /> No vigente
+                <Badge variant="secondary" className="ml-auto">
+                  {item.signalCounts.outdated}
+                </Badge>
               </Button>
             </CardContent>
           </Card>

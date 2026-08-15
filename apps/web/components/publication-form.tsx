@@ -226,7 +226,7 @@ export function PublicationForm() {
             <FieldDescription>Describe lo esencial sin escribir datos sensibles.</FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="summary">Descripción breve</FieldLabel>
+            <FieldLabel htmlFor="summary">Resumen para los resultados</FieldLabel>
             <Textarea
               id="summary"
               name="summary"
@@ -236,6 +236,9 @@ export function PublicationForm() {
               rows={5}
               placeholder="Incluye información clara que ayude a tomar acción."
             />
+            <FieldDescription>
+              Este texto aparece en las tarjetas y ayuda a decidir si abrir la publicación.
+            </FieldDescription>
           </Field>
           {kind === 'CASE' && (
             <CaseFields
@@ -446,8 +449,11 @@ function CaseFields({
         <TextField name="approximateAge" label="Edad aproximada" type="number" />
       </div>
       <Field>
-        <FieldLabel htmlFor="description">Descripción</FieldLabel>
+        <FieldLabel htmlFor="description">Descripción detallada</FieldLabel>
         <Textarea id="description" name="description" required minLength={10} rows={4} />
+        <FieldDescription>
+          Agrega rasgos, contexto y detalles que ayuden a reconocer a la persona o mascota.
+        </FieldDescription>
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="distinguishingFeatures" label="Señas particulares" />

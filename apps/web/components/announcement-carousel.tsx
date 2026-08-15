@@ -104,7 +104,6 @@ export function AnnouncementCarousel() {
                       alt={announcement.image.altText}
                       isSensitive={announcement.image.isSensitive}
                       className="aspect-[4/5] rounded-none border-b"
-                      imageClassName="object-contain"
                       loading={index < 2 ? 'eager' : 'lazy'}
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />

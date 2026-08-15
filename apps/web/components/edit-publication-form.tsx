@@ -7,7 +7,7 @@ import type { PublicationDetail } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -68,7 +68,7 @@ export function EditPublicationForm({ id }: { id: string }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="summary">Descripción</FieldLabel>
+          <FieldLabel htmlFor="summary">Resumen para los resultados</FieldLabel>
           <Textarea
             id="summary"
             name="summary"
@@ -78,6 +78,9 @@ export function EditPublicationForm({ id }: { id: string }) {
             required
             rows={6}
           />
+          <FieldDescription>
+            Este texto aparece en las tarjetas y ayuda a decidir si abrir la publicación.
+          </FieldDescription>
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field>
