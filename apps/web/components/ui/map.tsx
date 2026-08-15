@@ -607,12 +607,48 @@ function DefaultMarkerIcon() {
   );
 }
 
+function createLocationMarkerImage(color: string) {
+  const pixelRatio = 2;
+  const width = 30;
+  const height = 40;
+  const canvas = document.createElement('canvas');
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+
+  const context = canvas.getContext('2d');
+  if (!context) {
+    throw new Error('No fue posible crear el marcador del mapa');
+  }
+
+  context.scale(pixelRatio, pixelRatio);
+  context.beginPath();
+  context.moveTo(15, 38);
+  context.bezierCurveTo(12.5, 33.5, 4, 24, 4, 15);
+  context.bezierCurveTo(4, 8.9, 8.9, 4, 15, 4);
+  context.bezierCurveTo(21.1, 4, 26, 8.9, 26, 15);
+  context.bezierCurveTo(26, 24, 17.5, 33.5, 15, 38);
+  context.closePath();
+  context.fillStyle = color;
+  context.strokeStyle = '#ffffff';
+  context.lineWidth = 2;
+  context.lineJoin = 'round';
+  context.fill();
+  context.stroke();
+
+  context.beginPath();
+  context.arc(15, 15, 4, 0, Math.PI * 2);
+  context.fillStyle = '#ffffff';
+  context.fill();
+
+  return context.getImageData(0, 0, canvas.width, canvas.height);
+}
+
 function PopupCloseButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Close popup"
+      aria-label="Cerrar ventana emergente"
       className="focus-visible:ring-ring hover:bg-muted text-foreground absolute top-1 right-1 z-10 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
     >
       <X className="size-3.5" />
@@ -1076,7 +1112,7 @@ function MapPopup({
   return createPortal(
     <div
       className={cn(
-        'bg-popover text-popover-foreground relative max-w-62 rounded-md border p-3 shadow-md',
+        'bg-popover text-popover-foreground relative max-w-[calc(100vw-2rem)] rounded-md border p-3 shadow-md',
         'animate-in fade-in-0 zoom-in-95 duration-200 ease-out',
         className,
       )}
@@ -1855,6 +1891,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
   const clusterLayerId = `clusters-${id}`;
   const clusterCountLayerId = `cluster-count-${id}`;
   const unclusteredLayerId = `unclustered-point-${id}`;
+  const markerImageId = `unclustered-marker-${id}`;
 
   const stylePropsRef = useRef({
     clusterColors,
@@ -1874,6 +1911,10 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
       clusterMaxZoom,
       clusterRadius,
     });
+
+    if (!map.hasImage(markerImageId)) {
+      map.addImage(markerImageId, createLocationMarkerImage(pointColor), { pixelRatio: 2 });
+    }
 
     // Add cluster circles layer
     map.addLayer({
@@ -1922,17 +1963,17 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
       },
     });
 
-    // Add unclustered point layer
+    // Add unclustered location markers
     map.addLayer({
       id: unclusteredLayerId,
-      type: 'circle',
+      type: 'symbol',
       source: sourceId,
       filter: ['!', ['has', 'point_count']],
-      paint: {
-        'circle-color': pointColor,
-        'circle-radius': 5,
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#fff',
+      layout: {
+        'icon-image': markerImageId,
+        'icon-anchor': 'bottom',
+        'icon-allow-overlap': true,
+        'icon-padding': 2,
       },
     });
 
@@ -1942,6 +1983,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
         if (map.getLayer(unclusteredLayerId)) map.removeLayer(unclusteredLayerId);
         if (map.getLayer(clusterLayerId)) map.removeLayer(clusterLayerId);
         if (map.getSource(sourceId)) map.removeSource(sourceId);
+        if (map.hasImage(markerImageId)) map.removeImage(markerImageId);
       } catch {
         // ignore
       }
@@ -1989,9 +2031,9 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
       ]);
     }
 
-    // Update unclustered point layer color
-    if (map.getLayer(unclusteredLayerId) && prev.pointColor !== pointColor) {
-      map.setPaintProperty(unclusteredLayerId, 'circle-color', pointColor);
+    // Update unclustered marker color
+    if (map.hasImage(markerImageId) && prev.pointColor !== pointColor) {
+      map.updateImage(markerImageId, createLocationMarkerImage(pointColor));
     }
 
     stylePropsRef.current = { clusterColors, clusterThresholds, pointColor };
@@ -2000,6 +2042,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
     map,
     clusterLayerId,
     unclusteredLayerId,
+    markerImageId,
     clusterColors,
     clusterThresholds,
     pointColor,

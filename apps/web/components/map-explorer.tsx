@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type * as GeoJSON from 'geojson';
 import {
   ExternalLink,
@@ -21,7 +21,7 @@ import {
 } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -113,6 +113,7 @@ export function MapExplorer() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'LIST' | 'MAP'>('MAP');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [fitFilteredResults, setFitFilteredResults] = useState(false);
   const [viewport, setViewport] = useState<Partial<MapViewport>>({
     center: [-74.2973, 4.5709],
     zoom: 4.6,
@@ -123,6 +124,7 @@ export function MapExplorer() {
   const query = useQuery({
     queryKey: ['publication-map', queryString],
     queryFn: () => apiFetch<MapPublication[]>(`/publications/map?${queryString}`),
+    placeholderData: keepPreviousData,
   });
   const selected = query.data?.find((item) => item.id === selectedId) ?? null;
   const hasPendingArea = JSON.stringify(bounds) !== JSON.stringify(pendingBounds);
@@ -158,6 +160,7 @@ export function MapExplorer() {
     event.preventDefault();
     setFilters(draftFilters);
     setSelectedId(null);
+    setFitFilteredResults(true);
     setFiltersOpen(false);
   };
 
@@ -165,7 +168,16 @@ export function MapExplorer() {
     setDraftFilters(emptyFilters);
     setFilters(emptyFilters);
     setSelectedId(null);
+    setFitFilteredResults(true);
   };
+
+  const finishFilteredResultsFit = useCallback((nextBounds?: Bounds) => {
+    setFitFilteredResults(false);
+    if (nextBounds) {
+      setBounds(nextBounds);
+      setPendingBounds(nextBounds);
+    }
+  }, []);
 
   const initializeBounds = useCallback((nextBounds: Bounds) => {
     setBounds(nextBounds);
@@ -284,6 +296,11 @@ export function MapExplorer() {
           >
             <MapControls showZoom showLocate position="top-right" />
             <MapBoundsReporter onInitialChange={initializeBounds} onChange={setPendingBounds} />
+            <MapResultsFitter
+              items={query.data ?? []}
+              enabled={fitFilteredResults && !query.isFetching}
+              onFit={finishFilteredResultsFit}
+            />
             <MapClusterLayer
               data={points}
               clusterMaxZoom={13}
@@ -300,21 +317,19 @@ export function MapExplorer() {
                 closeButton
                 onClose={() => setSelectedId(null)}
                 offset={18}
+                className="w-72 rounded-xl p-4 pr-8"
               >
-                <div className="bg-popover text-popover-foreground w-64 rounded-xl p-4 shadow-md">
-                  <p className="text-muted-foreground text-xs">{subtypeFor(selected)}</p>
-                  <p className="mt-1 font-bold leading-5">{selected.title}</p>
-                  <p className="text-muted-foreground mt-2 text-xs">
-                    {selected.municipalityName}, {selected.departmentName}
-                  </p>
-                  <Button
-                    size="sm"
-                    className="mt-3 w-full"
-                    render={<Link href={`/publicaciones/${selected.id}`} />}
-                  >
-                    Ver publicación <ExternalLink />
-                  </Button>
-                </div>
+                <p className="text-muted-foreground text-xs">{subtypeFor(selected)}</p>
+                <p className="mt-1 font-bold leading-5">{selected.title}</p>
+                <p className="text-muted-foreground mt-2 text-xs">
+                  {selected.municipalityName}, {selected.departmentName}
+                </p>
+                <Link
+                  href={`/publicaciones/${selected.id}`}
+                  className={cn(buttonVariants({ size: 'sm' }), 'mt-3 w-full')}
+                >
+                  Ver publicación <ExternalLink data-icon="inline-end" />
+                </Link>
               </MapPopup>
             )}
           </Map>
@@ -563,6 +578,62 @@ function MapResults({
       ))}
     </div>
   );
+}
+
+function MapResultsFitter({
+  items,
+  enabled,
+  onFit,
+}: {
+  items: MapPublication[];
+  enabled: boolean;
+  onFit: (bounds?: Bounds) => void;
+}) {
+  const { map, isLoaded } = useMap();
+
+  useEffect(() => {
+    if (!enabled || !map || !isLoaded) return;
+    if (!items.length) {
+      onFit();
+      return;
+    }
+
+    const completeFit = () => {
+      const current = map.getBounds();
+      onFit({
+        minLatitude: Number(current.getSouth().toFixed(5)),
+        minLongitude: Number(current.getWest().toFixed(5)),
+        maxLatitude: Number(current.getNorth().toFixed(5)),
+        maxLongitude: Number(current.getEast().toFixed(5)),
+      });
+    };
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+    const longitudes = items.map((item) => item.longitude);
+    const latitudes = items.map((item) => item.latitude);
+    const west = Math.min(...longitudes);
+    const east = Math.max(...longitudes);
+    const south = Math.min(...latitudes);
+    const north = Math.max(...latitudes);
+
+    map.once('moveend', completeFit);
+    if (west === east && south === north) {
+      map.easeTo({ center: [west, south], zoom: Math.max(map.getZoom(), 13), duration });
+    } else {
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 72, maxZoom: 14, duration },
+      );
+    }
+
+    return () => {
+      map.off('moveend', completeFit);
+    };
+  }, [enabled, isLoaded, items, map, onFit]);
+
+  return null;
 }
 
 function MapBoundsReporter({
