@@ -7,6 +7,7 @@ import { Archive, CheckCircle2, Pencil, Plus } from 'lucide-react';
 import type { PublicationSummary } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
+import { resolvedPublicationLabel, resolvePublicationActionLabel } from '@/lib/publication-status';
 import { DeleteConfirmation } from '@/components/delete-confirmation';
 import { ImageAttachmentPicker, type ImageAttachment } from '@/components/image-attachment-picker';
 import { Badge } from '@/components/ui/badge';
@@ -100,7 +101,7 @@ export function MyPublications() {
                 {item.lifecycle === 'ACTIVE'
                   ? 'Activa'
                   : item.lifecycle === 'RESOLVED'
-                    ? 'Resuelta'
+                    ? resolvedPublicationLabel(item)
                     : 'Archivada'}
               </Badge>
             </div>
@@ -165,7 +166,7 @@ export function MyPublications() {
                 variant="outline"
                 onClick={() => action.mutate({ id: item.id, type: 'RESOLVED' })}
               >
-                <CheckCircle2 data-icon="inline-start" /> Marcar resuelta
+                <CheckCircle2 data-icon="inline-start" /> {resolvePublicationActionLabel(item)}
               </Button>
             )}
             <Button

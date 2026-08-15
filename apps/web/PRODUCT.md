@@ -21,7 +21,7 @@ La plataforma combina publicaciones estructuradas, filtros territoriales colombi
 ## Operating Context
 
 - La consulta es pública.
-- Google OAuth es obligatorio para publicar, editar, señalar, comentar, reportar o revelar contacto y ubicaciones protegidas.
+- Google OAuth es obligatorio para publicar, editar, comentar, reportar o revelar contacto y ubicaciones protegidas. También se exige para señalar la vigencia de ayudas y lugares.
 - Las personas publican casos, ayudas y lugares desde formularios cortos.
 - Las publicaciones cambian con rapidez; siempre se muestra su última actividad.
 - El teléfono 123 y las rutas oficiales de búsqueda deben permanecer visibles.
@@ -31,6 +31,7 @@ La plataforma combina publicaciones estructuradas, filtros territoriales colombi
 - Casos de personas o mascotas desaparecidas y encontradas.
 - Ofertas y solicitudes de comida, agua, transporte, alojamiento, atención, suministros, voluntariado y rescate animal.
 - Centros de acopio, albergues, cocinas comunitarias y puntos de atención.
+- Las señales comunitarias de vigencia aplican solo a ayudas y lugares. Los casos de personas o mascotas se cierran como encontrados o resueltos únicamente por su autor, moderación o administración.
 - Imágenes opcionales con texto alternativo y aviso reversible de contenido sensible.
 - Noticias y alertas temporales en portada, gestionadas por moderadores y administradores.
 - Listas y filtros; no hay mapa interactivo ni coordenadas.

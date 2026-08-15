@@ -397,7 +397,7 @@ export class PublicationsService {
   }
 
   async setSignal(id: string, input: CommunitySignalInput, user: AuthUser) {
-    await this.ensureVisible(id);
+    await this.assertSignalEligible(id);
     await this.prisma.db.communitySignal.upsert({
       where: { publicationId_userId: { publicationId: id, userId: user.id } },
       create: { publicationId: id, userId: user.id, value: input.value },
@@ -650,12 +650,13 @@ export class PublicationsService {
   }
 
   private async serialize(record: PublicationRecord, authenticated: boolean) {
-    const current = record.signals.filter(
-      (signal) => signal.value === 'CURRENT',
-    ).length;
-    const outdated = record.signals.filter(
-      (signal) => signal.value === 'OUTDATED',
-    ).length;
+    const supportsCommunitySignals = record.kind !== 'CASE';
+    const current = supportsCommunitySignals
+      ? record.signals.filter((signal) => signal.value === 'CURRENT').length
+      : 0;
+    const outdated = supportsCommunitySignals
+      ? record.signals.filter((signal) => signal.value === 'OUTDATED').length
+      : 0;
     const canSeeExactLocation =
       authenticated || record.locationVisibility === 'PUBLIC';
     const media = await Promise.all(
@@ -733,6 +734,21 @@ export class PublicationsService {
       where: { id, deletedAt: null, moderationState: { not: 'HIDDEN' } },
     });
     if (!count) throw new NotFoundException('La publicación no existe.');
+  }
+
+  private async assertSignalEligible(id: string) {
+    const publication = await this.prisma.db.publication.findFirst({
+      where: { id, deletedAt: null, moderationState: { not: 'HIDDEN' } },
+      select: { kind: true },
+    });
+    if (!publication) throw new NotFoundException('La publicación no existe.');
+    if (publication.kind === 'CASE') {
+      throw new BadRequestException({
+        code: 'SIGNAL_NOT_ALLOWED',
+        message:
+          'Las señales de vigencia solo están disponibles para ayudas y lugares. El autor o el equipo de moderación pueden cerrar este caso.',
+      });
+    }
   }
 
   private async signalSummary(id: string) {

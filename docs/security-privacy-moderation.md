@@ -19,7 +19,8 @@ La persona que publica puede marcar cada imagen como sensible. La interfaz la pr
 
 ## Comunidad
 
-- Aviso de posible desactualización: al menos tres usuarios marcan `OUTDATED` en 24 horas y superan los `CURRENT`.
+- Aviso de posible desactualización para ayudas y lugares: al menos tres usuarios marcan `OUTDATED` en 24 horas y superan los `CURRENT`.
+- Los casos de personas y mascotas no reciben señales de vigencia. Solo el autor, un moderador o un administrador puede marcarlos como resueltos.
 - Nota: 500 caracteres, una cada 10 minutos por publicación y máximo 20 al día.
 - Tres reportes distintos en 24 horas cambian moderación a `UNDER_REVIEW`; nunca ocultan automáticamente.
 

@@ -19,6 +19,7 @@ import {
 import type { PublicationDetail as PublicationDetailType } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
+import { resolvedPublicationLabel, supportsCommunitySignals } from '@/lib/publication-status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -110,6 +111,7 @@ export function PublicationDetail({ id }: { id: string }) {
       </div>
     );
   const item = publication.data;
+  const acceptsCommunitySignals = supportsCommunitySignals(item.kind);
   const subtype = item.case
     ? `${labelFor(item.case.subjectType)} ${labelFor(item.case.caseType).toLowerCase()}`
     : item.aid
@@ -121,14 +123,14 @@ export function PublicationDetail({ id }: { id: string }) {
         <article>
           <div className="flex flex-wrap gap-2">
             <Badge variant="secondary">{subtype}</Badge>
-            {item.possibleOutdated && (
+            {acceptsCommunitySignals && item.possibleOutdated && (
               <Badge variant="outline" className="text-amber-800">
                 <ShieldAlert /> Puede estar desactualizada
               </Badge>
             )}
             {item.lifecycle === 'RESOLVED' && (
               <Badge>
-                <CheckCircle2 /> Resuelta
+                <CheckCircle2 /> {resolvedPublicationLabel(item)}
               </Badge>
             )}
           </div>
@@ -303,36 +305,38 @@ export function PublicationDetail({ id }: { id: string }) {
               )}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>¿La información sigue vigente?</CardTitle>
-              <CardDescription>
-                Las señales de las últimas 24 horas orientan a otras personas.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2">
-              <Button
-                variant="outline"
-                onClick={() => signal.mutate('CURRENT')}
-                aria-label={`Marcar como vigente. ${item.signalCounts.current} ${item.signalCounts.current === 1 ? 'voto positivo' : 'votos positivos'}`}
-              >
-                <ThumbsUp data-icon="inline-start" /> Vigente
-                <Badge variant="secondary" className="ml-auto">
-                  {item.signalCounts.current}
-                </Badge>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => signal.mutate('OUTDATED')}
-                aria-label={`Marcar como desactualizada. ${item.signalCounts.outdated} ${item.signalCounts.outdated === 1 ? 'voto negativo' : 'votos negativos'}`}
-              >
-                <ThumbsDown data-icon="inline-start" /> No vigente
-                <Badge variant="secondary" className="ml-auto">
-                  {item.signalCounts.outdated}
-                </Badge>
-              </Button>
-            </CardContent>
-          </Card>
+          {acceptsCommunitySignals && (
+            <Card>
+              <CardHeader>
+                <CardTitle>¿La información sigue vigente?</CardTitle>
+                <CardDescription>
+                  Las señales de las últimas 24 horas orientan a otras personas.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => signal.mutate('CURRENT')}
+                  aria-label={`Marcar como vigente. ${item.signalCounts.current} ${item.signalCounts.current === 1 ? 'voto positivo' : 'votos positivos'}`}
+                >
+                  <ThumbsUp data-icon="inline-start" /> Vigente
+                  <Badge variant="secondary" className="ml-auto">
+                    {item.signalCounts.current}
+                  </Badge>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => signal.mutate('OUTDATED')}
+                  aria-label={`Marcar como desactualizada. ${item.signalCounts.outdated} ${item.signalCounts.outdated === 1 ? 'voto negativo' : 'votos negativos'}`}
+                >
+                  <ThumbsDown data-icon="inline-start" /> No vigente
+                  <Badge variant="secondary" className="ml-auto">
+                    {item.signalCounts.outdated}
+                  </Badge>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
           <Dialog>
             <DialogTrigger
               render={<Button variant="ghost" className="w-full text-muted-foreground" />}

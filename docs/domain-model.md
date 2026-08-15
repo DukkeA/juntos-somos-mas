@@ -27,7 +27,8 @@ Centros de acopio, albergues, cocinas comunitarias, puntos médicos, veterinario
 
 ## Confianza comunitaria
 
-- Una señal `CURRENT` o `OUTDATED` por usuario/publicación.
+- Una señal `CURRENT` o `OUTDATED` por usuario y publicación de tipo `AID` o `RESOURCE`.
+- Los casos `CASE` no admiten señales comunitarias. Solo su autor, un moderador o un administrador puede cambiar su ciclo a `RESOLVED`.
 - Notas públicas, planas y no anidadas.
 - Reportes privados y acciones administrativas auditadas.
 - Las señales no cambian ni ocultan contenido automáticamente.
