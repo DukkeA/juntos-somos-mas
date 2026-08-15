@@ -1,6 +1,6 @@
 # Estado de implementación
 
-Actualizado: 14 de agosto de 2026.
+Actualizado: 15 de agosto de 2026.
 
 ## Completado
 
@@ -21,9 +21,18 @@ Actualizado: 14 de agosto de 2026.
 - Storage privado configurado localmente con una clave secreta del backend.
 - Cuenta administradora configurada mediante `ADMIN_EMAILS`, sin versionar su dirección.
 
+## Despliegue inicial
+
+- Repositorio público: `https://github.com/DukkeA/juntos-somos-mas`.
+- Frontend Next.js: `https://juntos-somos-mas-web-dukkes-projects.vercel.app`.
+- API NestJS: `https://juntos-somos-mas-api-dukkes-projects.vercel.app`.
+- Ambos proyectos de Vercel están conectados a `main` y generan despliegues automáticos al recibir pushes.
+- La API usa el preset oficial de NestJS; el healthcheck remoto en `/api/v1/health` responde con servicio y base de datos activos.
+- Las variables se configuraron en Vercel para Producción y Preview sin versionar sus valores. El frontend solo recibe la URL y la clave publicable de Supabase; la clave secreta permanece exclusivamente en la API.
+
 ## Configuración externa pendiente
 
-1. Añadir los dominios de producción a las URLs permitidas de Supabase Auth y a CORS cuando se defina el hosting.
+1. En Supabase Auth, establecer el Site URL de producción y permitir `https://juntos-somos-mas-web-dukkes-projects.vercel.app/auth/callback`. CORS de la API ya usa el dominio de producción.
 2. Diseñar políticas antes de habilitar RLS si el esquema `app` llega a exponerse mediante Data API.
 
 ## Verificaciones remotas
@@ -39,5 +48,5 @@ Actualizado: 14 de agosto de 2026.
 - Detector final de integridad Impeccable: cero hallazgos sobre `apps/web`.
 - Axe WCAG 2 A/AA: cero violaciones en inicio, búsqueda e ingreso.
 - Next.js/Turbopack: sin problemas de compilación ni errores de sesión en las rutas verificadas.
-- Formato, typecheck, lint y las 7 pruebas del frontend completados correctamente.
+- Formato, typecheck, build y 41 pruebas del monorepo completados correctamente.
 - Carrusel validado con datos efímeros en el runtime real: cero errores de consola y cero violaciones Axe en `main`; el registro de prueba se eliminó al finalizar.
