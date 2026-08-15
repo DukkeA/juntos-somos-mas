@@ -158,7 +158,7 @@ export function PublicationDetail({ id }: { id: string }) {
   });
   if (publication.isPending)
     return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-12">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12">
         <Skeleton className="h-96 rounded-xl" />
       </div>
     );
@@ -194,7 +194,7 @@ export function PublicationDetail({ id }: { id: string }) {
     locationCoordinates || locationAddress || locationDirections || locationGoogleMapsUrl,
   );
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <div className="grid gap-7 lg:grid-cols-[1fr_320px]">
         <article>
           <div className="flex flex-wrap gap-2">

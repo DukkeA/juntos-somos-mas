@@ -16,7 +16,7 @@ export default async function ModerationPage() {
   if (!user) redirect('/ingresar?next=/moderacion');
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold tracking-tight">Panel de moderación</h1>
       <p className="mt-3 mb-8 max-w-2xl leading-7 text-muted-foreground">
         Gestiona la información destacada del inicio y revisa publicaciones reportadas por la
