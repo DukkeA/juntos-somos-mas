@@ -19,6 +19,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (
     request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.includes('publication-media')

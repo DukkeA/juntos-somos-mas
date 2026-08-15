@@ -31,3 +31,16 @@ el volumen requiera búsquedas por distancia o índices espaciales.
 - La vista de lista es equivalente al mapa. Si las teselas fallan o no hay
   conexión, la búsqueda y el detalle textual siguen funcionando.
 - No se precargan ni almacenan masivamente teselas desde el service worker.
+
+## Implementación actual
+
+- El frontend usa el estilo `bright` de OpenFreeMap y MapLibre GL 5.x.
+- El worker CSP de MapLibre se sirve desde `/maplibre-worker.js` en el mismo
+  origen y queda incluido en el bundle standalone de Next.js.
+- `/mapa` consulta solo el rectángulo visible cuando la persona confirma
+  "Buscar en esta zona"; la carga inicial usa los límites reales del mapa.
+- Los puntos cercanos se agrupan en clusters. La lista lateral conserva acceso
+  equivalente a cada publicación y funciona aunque el mapa no termine de cargar.
+- Las coordenadas exactas de personas, mascotas y ayudas no se publican de forma
+  masiva. Los lugares de apoyo sí pueden mostrarse con ubicación exacta cuando
+  fueron marcados como públicos.
