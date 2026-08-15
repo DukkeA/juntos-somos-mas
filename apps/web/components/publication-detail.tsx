@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Archive,
+  CalendarDays,
   CheckCircle2,
   Clock3,
   ExternalLink,
@@ -21,6 +23,7 @@ import type { PublicationDetail as PublicationDetailType } from '@juntos/shared'
 import { apiFetch } from '@/lib/api';
 import { labelFor, relativeDate } from '@/lib/labels';
 import { resolvedPublicationLabel, supportsCommunitySignals } from '@/lib/publication-status';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,10 +66,44 @@ type Contact = {
   } | null;
 };
 
+type Feedback = { tone: 'status' | 'error'; text: string };
+
+function absoluteDate(value: string) {
+  return new Intl.DateTimeFormat('es-CO', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  }).format(new Date(value));
+}
+
+function DetailFacts({
+  facts,
+}: {
+  facts: Array<{ label: string; value?: string | number | null }>;
+}) {
+  const visibleFacts = facts.filter(
+    ({ value }) => value !== null && value !== undefined && value !== '',
+  );
+  if (!visibleFacts.length) return null;
+
+  return (
+    <dl className="mt-4 grid gap-x-6 gap-y-4 border-y py-5 sm:grid-cols-2">
+      {visibleFacts.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {label}
+          </dt>
+          <dd className="mt-1 text-sm leading-6 text-foreground">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function PublicationDetail({ id }: { id: string }) {
   const client = useQueryClient();
   const [contact, setContact] = useState<Contact | null>(null);
-  const [message, setMessage] = useState('');
+  const [noteBody, setNoteBody] = useState('');
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const publication = useQuery({
     queryKey: ['publication', id],
     queryFn: () => apiFetch<PublicationDetailType>(`/publications/${id}`),
@@ -78,20 +115,30 @@ export function PublicationDetail({ id }: { id: string }) {
   });
   const contactMutation = useMutation({
     mutationFn: () => apiFetch<Contact>(`/publications/${id}/contact`),
-    onSuccess: setContact,
-    onError: (e: Error) => setMessage(e.message),
+    onSuccess: (data) => {
+      setContact(data);
+      setFeedback(null);
+    },
+    onError: (e: Error) => setFeedback({ tone: 'error', text: e.message }),
   });
   const signal = useMutation({
     mutationFn: (value: 'CURRENT' | 'OUTDATED') =>
       apiFetch(`/publications/${id}/signal/me`, { method: 'PUT', body: JSON.stringify({ value }) }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['publication', id] }),
-    onError: (e: Error) => setMessage(e.message),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['publication', id] });
+      setFeedback({ tone: 'status', text: 'Gracias. Registramos tu señal de vigencia.' });
+    },
+    onError: (e: Error) => setFeedback({ tone: 'error', text: e.message }),
   });
   const noteMutation = useMutation({
     mutationFn: (body: string) =>
       apiFetch(`/publications/${id}/notes`, { method: 'POST', body: JSON.stringify({ body }) }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['publication', id, 'notes'] }),
-    onError: (e: Error) => setMessage(e.message),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['publication', id, 'notes'] });
+      setNoteBody('');
+      setFeedback({ tone: 'status', text: 'La nota se publicó correctamente.' });
+    },
+    onError: (e: Error) => setFeedback({ tone: 'error', text: e.message }),
   });
   const reportMutation = useMutation({
     mutationFn: () =>
@@ -102,8 +149,12 @@ export function PublicationDetail({ id }: { id: string }) {
           details: 'Revisión solicitada desde la publicación.',
         }),
       }),
-    onSuccess: () => setMessage('Recibimos tu reporte. Gracias por cuidar la red.'),
-    onError: (e: Error) => setMessage(e.message),
+    onSuccess: () =>
+      setFeedback({
+        tone: 'status',
+        text: 'Recibimos tu reporte. Gracias por cuidar la red.',
+      }),
+    onError: (e: Error) => setFeedback({ tone: 'error', text: e.message }),
   });
   if (publication.isPending)
     return (
@@ -158,6 +209,11 @@ export function PublicationDetail({ id }: { id: string }) {
                 <CheckCircle2 /> {resolvedPublicationLabel(item)}
               </Badge>
             )}
+            {item.lifecycle === 'ARCHIVED' && (
+              <Badge variant="outline">
+                <Archive /> Archivada
+              </Badge>
+            )}
           </div>
           <h1 className="mt-4 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
             {item.title}
@@ -171,6 +227,7 @@ export function PublicationDetail({ id }: { id: string }) {
               <Clock3 className="size-4" />
               Actualizada {relativeDate(item.lastActivityAt)}
             </span>
+            <span>Publicada por {item.authorAlias}</span>
           </div>
           {item.media?.length > 0 && (
             <div className="mt-7 flex flex-col gap-3">
@@ -184,6 +241,7 @@ export function PublicationDetail({ id }: { id: string }) {
                       isSensitive={media.isSensitive}
                       className="aspect-[4/3] w-full rounded-xl"
                       loading={index === 0 ? 'eager' : 'lazy'}
+                      priority={index === 0}
                       sizes="(max-width: 1024px) 100vw, 640px"
                     />
                   ),
@@ -197,12 +255,35 @@ export function PublicationDetail({ id }: { id: string }) {
               <>
                 <h3>Descripción detallada</h3>
                 <p>{item.case.description}</p>
+                <h3>Datos para reconocerla</h3>
+                <DetailFacts
+                  facts={[
+                    { label: 'Nombre', value: item.case.displayName },
+                    { label: 'Edad aproximada', value: item.case.approximateAge },
+                    { label: 'Señas particulares', value: item.case.distinguishingFeatures },
+                    { label: 'Vestimenta', value: item.case.clothing },
+                    { label: 'Especie', value: item.case.species },
+                    { label: 'Raza', value: item.case.breed },
+                    { label: 'Color', value: item.case.color },
+                  ]}
+                />
+                <p className="flex items-start gap-2">
+                  <CalendarDays className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                  {item.case.caseType === 'MISSING' ? 'Desaparición' : 'Hallazgo'}:{' '}
+                  {absoluteDate(item.case.occurredAt)}
+                </p>
               </>
             )}
             {item.aid && (
               <>
                 <h3>Disponibilidad</h3>
                 <p>{item.aid.availability}</p>
+                {item.aid.expiresAt && (
+                  <p className="flex items-start gap-2">
+                    <CalendarDays className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                    Disponible hasta {absoluteDate(item.aid.expiresAt)}
+                  </p>
+                )}
               </>
             )}
             {item.resource && (
@@ -212,6 +293,22 @@ export function PublicationDetail({ id }: { id: string }) {
                 {item.resource.requirements && (
                   <p>
                     <strong>Requisitos:</strong> {item.resource.requirements}
+                  </p>
+                )}
+                <p>
+                  <strong>Última confirmación:</strong>{' '}
+                  {absoluteDate(item.resource.lastConfirmedAt)}
+                </p>
+                {item.resource.sourceUrl && (
+                  <p>
+                    <a
+                      href={item.resource.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4"
+                    >
+                      Consultar fuente compartida <ExternalLink className="size-4" />
+                    </a>
                   </p>
                 )}
               </>
@@ -240,9 +337,8 @@ export function PublicationDetail({ id }: { id: string }) {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  noteMutation.mutate(String(form.get('body') ?? ''));
-                  event.currentTarget.reset();
+                  setFeedback(null);
+                  noteMutation.mutate(noteBody);
                 }}
                 className="flex flex-col gap-3"
               >
@@ -251,6 +347,8 @@ export function PublicationDetail({ id }: { id: string }) {
                   <Textarea
                     id="community-note"
                     name="body"
+                    value={noteBody}
+                    onChange={(event) => setNoteBody(event.target.value)}
                     required
                     minLength={2}
                     maxLength={500}
@@ -268,6 +366,22 @@ export function PublicationDetail({ id }: { id: string }) {
                 </Button>
               </form>
               <div className="mt-6 space-y-4">
+                {notes.isPending && (
+                  <p
+                    className="flex items-center gap-2 text-sm text-muted-foreground"
+                    role="status"
+                  >
+                    <Spinner /> Cargando notas…
+                  </p>
+                )}
+                {notes.isError && (
+                  <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-destructive">No pudimos cargar las notas.</p>
+                    <Button variant="outline" size="sm" onClick={() => notes.refetch()}>
+                      Reintentar
+                    </Button>
+                  </div>
+                )}
                 {notes.data?.map((note) => (
                   <div key={note.id} className="border-t pt-4">
                     <div className="flex justify-between gap-3 text-xs text-muted-foreground">
@@ -327,7 +441,10 @@ export function PublicationDetail({ id }: { id: string }) {
               ) : (
                 <Button
                   className="w-full"
-                  onClick={() => contactMutation.mutate()}
+                  onClick={() => {
+                    setFeedback(null);
+                    contactMutation.mutate();
+                  }}
                   disabled={contactMutation.isPending}
                 >
                   {contactMutation.isPending ? (
@@ -351,7 +468,11 @@ export function PublicationDetail({ id }: { id: string }) {
               <CardContent className="grid grid-cols-2 gap-2">
                 <Button
                   variant="outline"
-                  onClick={() => signal.mutate('CURRENT')}
+                  onClick={() => {
+                    setFeedback(null);
+                    signal.mutate('CURRENT');
+                  }}
+                  disabled={signal.isPending}
                   aria-label={`Marcar como vigente. ${item.signalCounts.current} ${item.signalCounts.current === 1 ? 'voto positivo' : 'votos positivos'}`}
                 >
                   <ThumbsUp data-icon="inline-start" /> Vigente
@@ -361,7 +482,11 @@ export function PublicationDetail({ id }: { id: string }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => signal.mutate('OUTDATED')}
+                  onClick={() => {
+                    setFeedback(null);
+                    signal.mutate('OUTDATED');
+                  }}
+                  disabled={signal.isPending}
                   aria-label={`Marcar como desactualizada. ${item.signalCounts.outdated} ${item.signalCounts.outdated === 1 ? 'voto negativo' : 'votos negativos'}`}
                 >
                   <ThumbsDown data-icon="inline-start" /> No vigente
@@ -390,7 +515,10 @@ export function PublicationDetail({ id }: { id: string }) {
                 <Button
                   variant="destructive"
                   disabled={reportMutation.isPending}
-                  onClick={() => reportMutation.mutate()}
+                  onClick={() => {
+                    setFeedback(null);
+                    reportMutation.mutate();
+                  }}
                 >
                   {reportMutation.isPending && <Spinner data-icon="inline-start" />}
                   Enviar reporte
@@ -398,10 +526,18 @@ export function PublicationDetail({ id }: { id: string }) {
               </DialogFooter>
             </DialogContent>
           </Dialog>
-          {message && (
-            <p role="status" className="rounded-xl bg-muted p-3 text-sm">
-              {message}
-              {message.toLowerCase().includes('autoriz') && (
+          {feedback && (
+            <p
+              role={feedback.tone === 'error' ? 'alert' : 'status'}
+              className={cn(
+                'rounded-xl p-3 text-sm',
+                feedback.tone === 'error'
+                  ? 'bg-destructive/10 text-destructive'
+                  : 'bg-muted text-foreground',
+              )}
+            >
+              {feedback.text}
+              {feedback.text.toLowerCase().includes('autoriz') && (
                 <>
                   {' '}
                   <Link

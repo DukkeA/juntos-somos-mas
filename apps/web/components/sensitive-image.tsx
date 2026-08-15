@@ -15,6 +15,7 @@ export function SensitiveImage({
   loading = 'lazy',
   sizes = '(max-width: 768px) 100vw, 50vw',
   compact = false,
+  priority = false,
 }: {
   src: string;
   alt: string;
@@ -24,6 +25,7 @@ export function SensitiveImage({
   loading?: 'eager' | 'lazy';
   sizes?: string;
   compact?: boolean;
+  priority?: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
   const concealed = isSensitive && !revealed;
@@ -34,7 +36,8 @@ export function SensitiveImage({
         src={src}
         alt={concealed ? 'Contenido sensible oculto' : alt}
         fill
-        loading={loading}
+        loading={priority ? undefined : loading}
+        priority={priority}
         sizes={sizes}
         unoptimized
         className={cn(

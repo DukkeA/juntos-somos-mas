@@ -402,6 +402,11 @@ export interface PublicationSummary {
     displayName: string;
     approximateAge?: number | null;
     description: string;
+    distinguishingFeatures?: string | null;
+    clothing?: string | null;
+    species?: string | null;
+    breed?: string | null;
+    color?: string | null;
     occurredAt: string;
   } | null;
   aid?: {

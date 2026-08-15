@@ -3,7 +3,13 @@
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Autoplay from 'embla-carousel-autoplay';
-import { ArrowUpRight, ChevronLeftIcon, ChevronRightIcon, Megaphone } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  Megaphone,
+} from 'lucide-react';
 import type { AnnouncementSummary } from '@juntos/shared';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -15,6 +21,7 @@ import {
 } from '@/components/ui/carousel';
 import { Progress } from '@/components/ui/progress';
 import { SensitiveImage } from '@/components/sensitive-image';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function AnnouncementCarousel() {
   const [autoplay] = React.useState(() =>
@@ -75,7 +82,54 @@ export function AnnouncementCarousel() {
     };
   }, [api, autoplay, pageCount]);
 
-  if (!announcements.data?.length) return null;
+  if (announcements.isPending) {
+    return (
+      <section className="border-b bg-muted/30" aria-labelledby="announcements-loading-title">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mb-5 flex items-center gap-2">
+            <Megaphone className="size-5 text-primary" aria-hidden="true" />
+            <h2
+              id="announcements-loading-title"
+              className="text-sm font-bold tracking-wide uppercase"
+            >
+              Información importante
+            </h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2" role="status" aria-label="Cargando anuncios">
+            <Skeleton className="aspect-[4/5] rounded-2xl" />
+            <Skeleton className="hidden aspect-[4/5] rounded-2xl md:block" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (announcements.isError) {
+    return (
+      <section className="border-b bg-muted/30" aria-labelledby="announcements-error-title">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 size-5 text-muted-foreground" aria-hidden="true" />
+              <div>
+                <h2 id="announcements-error-title" className="font-bold">
+                  No pudimos cargar la información importante
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Revisa tu conexión o intenta de nuevo.
+                </p>
+              </div>
+            </div>
+            <Button variant="outline" onClick={() => announcements.refetch()}>
+              Reintentar
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!announcements.data.length) return null;
   const multiple = announcements.data.length > 1;
   const progress = (currentPage / pageCount) * 100;
 
