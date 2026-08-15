@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  ...(process.env.VERCEL ? {} : { output: 'standalone' as const }),
   outputFileTracingIncludes: {
     '/maplibre-worker.js': ['./node_modules/maplibre-gl/dist/maplibre-gl-csp-worker.js'],
   },
