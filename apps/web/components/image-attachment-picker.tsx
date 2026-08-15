@@ -158,7 +158,6 @@ export function ImageAttachmentPicker({
                       onChange={(event) => update(item.id, { altText: event.target.value })}
                       maxLength={240}
                       placeholder="Describe la imagen para accesibilidad"
-                      className="h-8"
                     />
                   </Field>
                   <Field orientation="horizontal" className="gap-2 text-xs">

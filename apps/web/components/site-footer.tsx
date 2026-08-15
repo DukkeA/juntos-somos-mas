@@ -11,7 +11,7 @@ export function SiteFooter() {
             Esta información la comparte la comunidad. En una emergencia vital,{' '}
             <a
               href="tel:123"
-              className="font-semibold text-foreground underline underline-offset-4"
+              className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
             >
               llama al 123
             </a>{' '}

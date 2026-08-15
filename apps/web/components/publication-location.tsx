@@ -34,8 +34,17 @@ export function PublicationLocation({
   googleMapsUrl,
 }: PublicationLocationProps) {
   const [copied, setCopied] = useState(false);
-  const placeUrl = googleMapsUrl || (coordinates ? googleMapsPlaceUrl(coordinates) : null);
-  const directionsUrl = coordinates ? googleMapsDirectionsUrl(coordinates) : googleMapsUrl;
+  const isExact = precision === 'EXACT';
+  const placeUrl = isExact
+    ? googleMapsUrl || (coordinates ? googleMapsPlaceUrl(coordinates) : null)
+    : coordinates
+      ? googleMapsPlaceUrl(coordinates)
+      : googleMapsUrl;
+  const directionsUrl = isExact
+    ? coordinates
+      ? googleMapsDirectionsUrl(coordinates)
+      : googleMapsUrl
+    : null;
 
   return (
     <section className="border-border mt-8 border-y py-7" aria-labelledby="location-heading">
@@ -48,7 +57,7 @@ export function PublicationLocation({
             {precision ? precisionLabels[precision] : 'Referencia compartida por la comunidad'}
           </p>
         </div>
-        {coordinates && (
+        {coordinates && isExact && (
           <p className="text-muted-foreground mt-2 font-mono text-xs tabular-nums sm:mt-1">
             {coordinates.latitude.toFixed(6)}, {coordinates.longitude.toFixed(6)}
           </p>
@@ -78,7 +87,7 @@ export function PublicationLocation({
             <MapControls showZoom position="top-right" />
             <MapMarker longitude={coordinates.longitude} latitude={coordinates.latitude}>
               <MarkerContent>
-                <span className="bg-primary text-primary-foreground flex size-10 -translate-y-4 items-center justify-center rounded-full shadow-md">
+                <span className="bg-primary text-primary-foreground flex size-11 -translate-y-5 items-center justify-center rounded-full shadow-md">
                   <MapPin className="size-5" aria-hidden="true" />
                 </span>
               </MarkerContent>
@@ -95,7 +104,7 @@ export function PublicationLocation({
               render={<a href={placeUrl} target="_blank" rel="noreferrer" />}
             >
               <ExternalLink data-icon="inline-start" />
-              Abrir en Google Maps
+              {isExact ? 'Abrir en Google Maps' : 'Ver zona en Google Maps'}
             </Button>
           )}
           {directionsUrl && (
@@ -107,7 +116,7 @@ export function PublicationLocation({
               Cómo llegar
             </Button>
           )}
-          {coordinates && (
+          {coordinates && isExact && (
             <Button
               type="button"
               variant="ghost"
@@ -124,6 +133,12 @@ export function PublicationLocation({
             </Button>
           )}
         </div>
+      )}
+      {coordinates && !isExact && (
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          El marcador orienta sobre una zona; no representa una dirección exacta. Confirma los
+          detalles con el contacto antes de desplazarte.
+        </p>
       )}
     </section>
   );

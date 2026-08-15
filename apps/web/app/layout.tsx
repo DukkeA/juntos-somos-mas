@@ -51,8 +51,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* DESIGN_CONTRACT: Emergency public-service UI; calm olive palette; Plus Jakarta hierarchy; compact information density; restrained transitions; rounded but not playful surfaces. */}
         <Providers>
           <TooltipProvider>
+            <a
+              href="#contenido-principal"
+              className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-md transition-transform focus:translate-y-0 focus:outline-none focus:ring-3 focus:ring-ring/40"
+            >
+              Saltar al contenido principal
+            </a>
             <SiteHeader />
-            <main className="flex flex-1 flex-col">{children}</main>
+            <main id="contenido-principal" tabIndex={-1} className="flex flex-1 flex-col">
+              {children}
+            </main>
             <SiteFooter />
           </TooltipProvider>
           <Toaster />

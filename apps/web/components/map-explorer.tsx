@@ -317,7 +317,7 @@ export function MapExplorer() {
                 closeButton
                 onClose={() => setSelectedId(null)}
                 offset={18}
-                className="w-72 rounded-xl p-4 pr-8"
+                className="w-72 rounded-xl p-4 pr-12"
               >
                 <p className="text-muted-foreground text-xs">{subtypeFor(selected)}</p>
                 <p className="mt-1 font-bold leading-5">{selected.title}</p>
@@ -466,21 +466,21 @@ function MapFilterForm({
             />
           </Field>
         )}
-        {!compact && (
-          <Field>
-            <FieldLabel htmlFor="sheet-map-department">Departamento</FieldLabel>
-            <FilterSelect
-              id="sheet-map-department"
-              value={filters.departmentCode}
-              onChange={update('departmentCode')}
-              label="Todo Colombia"
-              options={colombiaDepartments.map((department) => ({
-                value: department.code,
-                label: department.name,
-              }))}
-            />
-          </Field>
-        )}
+        <Field>
+          <FieldLabel htmlFor={compact ? 'desktop-map-department' : 'sheet-map-department'}>
+            Departamento
+          </FieldLabel>
+          <FilterSelect
+            id={compact ? 'desktop-map-department' : 'sheet-map-department'}
+            value={filters.departmentCode}
+            onChange={update('departmentCode')}
+            label="Todo Colombia"
+            options={colombiaDepartments.map((department) => ({
+              value: department.code,
+              label: department.name,
+            }))}
+          />
+        </Field>
       </FieldGroup>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button type="submit" size={compact ? 'sm' : 'default'}>

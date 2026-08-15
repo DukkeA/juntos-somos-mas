@@ -43,7 +43,11 @@ export async function SiteHeader() {
         </div>
       </div>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="Ir al inicio" className="shrink-0">
+        <Link
+          href="/"
+          aria-label="Ir al inicio"
+          className="flex min-h-11 shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+        >
           <BrandMark />
         </Link>
         <form
