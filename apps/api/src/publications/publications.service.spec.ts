@@ -128,6 +128,14 @@ describe('PublicationsService lifecycle and signals', () => {
           kind: 'RESOURCE',
           latitude: { not: null, gte: 3.9, lte: 4.9 },
           longitude: { not: null, gte: -74.3, lte: -73.2 },
+          AND: expect.arrayContaining([
+            {
+              OR: [
+                { kind: 'RESOURCE' },
+                { locationPrecision: { not: 'EXACT' } },
+              ],
+            },
+          ]),
         }),
         take: 300,
       }),

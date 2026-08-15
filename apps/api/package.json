@@ -25,7 +25,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:status": "prisma migrate status",
-    "db:seed:run": "tsc -p prisma/tsconfig.seed.json && node tmp/prisma-seed/prisma/seed.js"
+    "db:seed:run": "tsc -p prisma/tsconfig.seed.json && node --env-file=.env tmp/prisma-seed/prisma/seed.js"
   },
   "dependencies": {
     "@juntos/shared": "workspace:*",

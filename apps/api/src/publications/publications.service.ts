@@ -214,6 +214,9 @@ export class PublicationsService {
             { expiresAt: { gt: new Date() } },
           ],
         },
+        {
+          OR: [{ kind: 'RESOURCE' }, { locationPrecision: { not: 'EXACT' } }],
+        },
       ],
     };
     const records = await this.prisma.db.publication.findMany({

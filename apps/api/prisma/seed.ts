@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { createClient } from '@supabase/supabase-js';
 import { deflateSync } from 'node:zlib';
@@ -194,6 +193,77 @@ const basePublication = {
   expiresAt: null,
   deletedAt: null,
 };
+
+const demoLocations = {
+  [publicationIds.missingPerson]: {
+    latitude: 4.1472,
+    longitude: -73.6371,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'APPROXIMATE' as const,
+  },
+  [publicationIds.foundPerson]: {
+    latitude: 4.1424,
+    longitude: -73.6266,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'EXACT' as const,
+    locationVisibility: 'AUTHENTICATED' as const,
+  },
+  [publicationIds.missingPet]: {
+    latitude: 4.1591,
+    longitude: -73.6298,
+    locationSource: 'GOOGLE_LINK' as const,
+    locationPrecision: 'APPROXIMATE' as const,
+  },
+  [publicationIds.foundPet]: {
+    latitude: 4.1545,
+    longitude: -73.642,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'EXACT' as const,
+    locationVisibility: 'AUTHENTICATED' as const,
+  },
+  [publicationIds.transport]: {
+    latitude: 4.1348,
+    longitude: -73.6327,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'APPROXIMATE' as const,
+  },
+  [publicationIds.medical]: {
+    latitude: 4.1518,
+    longitude: -73.6209,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'APPROXIMATE' as const,
+  },
+  [publicationIds.food]: {
+    latitude: 4.1384,
+    longitude: -73.6158,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'APPROXIMATE' as const,
+  },
+  [publicationIds.shelter]: {
+    latitude: 4.1269,
+    longitude: -73.6474,
+    locationSource: 'GOOGLE_LINK' as const,
+    locationPrecision: 'EXACT' as const,
+  },
+  [publicationIds.collection]: {
+    latitude: 4.1616,
+    longitude: -73.6192,
+    locationSource: 'GOOGLE_LINK' as const,
+    locationPrecision: 'EXACT' as const,
+  },
+  [publicationIds.kitchen]: {
+    latitude: 4.1443,
+    longitude: -73.6501,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'EXACT' as const,
+  },
+  [publicationIds.veterinary]: {
+    latitude: 4.169,
+    longitude: -73.6354,
+    locationSource: 'MANUAL_PIN' as const,
+    locationPrecision: 'EXACT' as const,
+  },
+} as const;
 
 const contact = {
   name: 'Contacto de prueba',
@@ -464,6 +534,7 @@ async function seedPublication(publication: (typeof publications)[number]) {
   const image = publication.image;
   const data = {
     ...basePublication,
+    ...demoLocations[publication.id],
     id: publication.id,
     authorId: publication.authorId,
     kind: publication.kind,
