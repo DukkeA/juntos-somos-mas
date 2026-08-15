@@ -380,6 +380,7 @@ export interface PublicationSummary {
   municipalityName: string;
   neighborhood?: string | null;
   address?: string | null;
+  directions?: string | null;
   googleMapsUrl?: string | null;
   locationVisibility: (typeof locationVisibilities)[number];
   latitude?: number | null;

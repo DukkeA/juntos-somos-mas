@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -38,6 +39,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { SensitiveImage } from '@/components/sensitive-image';
 
+const PublicationLocation = dynamic(
+  () => import('@/components/publication-location').then((module) => module.PublicationLocation),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="mt-8 h-96 w-full rounded-xl" />,
+  },
+);
+
 type Note = { id: string; body: string; createdAt: string; author: { publicAlias: string } };
 type Contact = {
   name: string;
@@ -47,6 +56,10 @@ type Contact = {
     address?: string | null;
     directions?: string | null;
     googleMapsUrl?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    locationSource?: 'GOOGLE_LINK' | 'MANUAL_PIN' | 'MUNICIPALITY_CENTROID' | null;
+    locationPrecision?: 'EXACT' | 'APPROXIMATE' | 'MUNICIPALITY' | null;
   } | null;
 };
 
@@ -117,6 +130,18 @@ export function PublicationDetail({ id }: { id: string }) {
     : item.aid
       ? `${labelFor(item.aid.direction)} ${labelFor(item.aid.category).toLowerCase()}`
       : labelFor(item.resource?.resourceType);
+  const protectedLocation = contact?.protectedLocation;
+  const latitude = item.latitude ?? protectedLocation?.latitude ?? null;
+  const longitude = item.longitude ?? protectedLocation?.longitude ?? null;
+  const locationCoordinates =
+    latitude != null && longitude != null ? { latitude, longitude } : null;
+  const locationAddress = item.address ?? protectedLocation?.address;
+  const locationDirections = item.directions ?? protectedLocation?.directions;
+  const locationGoogleMapsUrl = item.googleMapsUrl ?? protectedLocation?.googleMapsUrl;
+  const locationPrecision = item.locationPrecision ?? protectedLocation?.locationPrecision ?? null;
+  const hasVisibleLocation = Boolean(
+    locationCoordinates || locationAddress || locationDirections || locationGoogleMapsUrl,
+  );
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <div className="grid gap-7 lg:grid-cols-[1fr_320px]">
@@ -192,6 +217,16 @@ export function PublicationDetail({ id }: { id: string }) {
               </>
             )}
           </div>
+          {hasVisibleLocation && (
+            <PublicationLocation
+              coordinates={locationCoordinates}
+              precision={locationPrecision}
+              neighborhood={item.neighborhood}
+              address={locationAddress}
+              directions={locationDirections}
+              googleMapsUrl={locationGoogleMapsUrl}
+            />
+          )}
           <Card className="mt-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

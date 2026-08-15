@@ -170,6 +170,8 @@ type MapProps = {
   children?: ReactNode;
   /** Additional CSS classes for the map container */
   className?: string;
+  /** Accessible name for the interactive map region. */
+  ariaLabel?: string;
   /**
    * Theme for the map. If not provided, automatically detects system preference.
    * Pass your theme value here.
@@ -233,6 +235,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   {
     children,
     className,
+    ariaLabel = 'Mapa interactivo',
     theme: themeProp,
     styles,
     blank = false,
@@ -407,7 +410,12 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   return (
     <MapContext.Provider value={contextValue}>
-      <div ref={containerRef} className={cn('relative h-full w-full', className)}>
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={ariaLabel}
+        className={cn('relative h-full w-full', className)}
+      >
         {(!isLoaded || loading) && <DefaultLoader />}
         {/* SSR-safe: children render only when map is loaded on client */}
         {mapInstance && children}
