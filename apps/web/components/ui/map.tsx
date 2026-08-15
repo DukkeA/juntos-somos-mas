@@ -2,8 +2,7 @@
 
 /* eslint-disable react-hooks/refs, react-hooks/set-state-in-effect -- MapLibre is imperative; these refs keep handlers current without recreating maps and layers. */
 
-import * as MapLibreGL from 'maplibre-gl';
-import type { MarkerOptions, PopupOptions } from 'maplibre-gl';
+import MapLibreGL, { type MarkerOptions, type PopupOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type * as GeoJSON from 'geojson';
 import {
@@ -24,8 +23,10 @@ import { X, Minus, Plus, Locate, Maximize, Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+MapLibreGL.setWorkerUrl('/maplibre-worker.js');
+
 const OPEN_FREE_MAP_STYLE =
-  process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? 'https://tiles.openfreemap.org/styles/liberty';
+  process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? 'https://tiles.openfreemap.org/styles/bright';
 
 const defaultStyles = {
   dark: OPEN_FREE_MAP_STYLE,
@@ -211,11 +212,17 @@ type MapProps = {
 
 function DefaultLoader() {
   return (
-    <div className="bg-background/50 absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs">
-      <div className="flex gap-1">
-        <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full" />
-        <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:150ms]" />
-        <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:300ms]" />
+    <div
+      className="bg-background/75 absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs"
+      role="status"
+    >
+      <div className="text-muted-foreground flex flex-col items-center gap-3 text-sm">
+        <div className="flex gap-1" aria-hidden="true">
+          <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full" />
+          <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:150ms]" />
+          <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:300ms]" />
+        </div>
+        Cargando mapa…
       </div>
     </div>
   );
@@ -1907,7 +1914,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
       filter: ['has', 'point_count'],
       layout: {
         'text-field': '{point_count_abbreviated}',
-        'text-font': ['Open Sans Semibold'],
+        'text-font': ['Noto Sans Bold'],
         'text-size': 12,
       },
       paint: {

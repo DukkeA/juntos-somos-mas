@@ -311,9 +311,11 @@ export function PublicationForm() {
           privacyMessage={
             kind === 'CASE' && caseType === 'FOUND'
               ? 'El punto de una persona o mascota encontrada solo se muestra a usuarios identificados.'
-              : locationPoint?.precision === 'EXACT'
-                ? 'Los puntos exactos no aparecen en el mapa público general.'
-                : 'Usa una ubicación aproximada cuando publicar el punto exacto pueda poner a alguien en riesgo.'
+              : kind === 'RESOURCE'
+                ? 'En lugares de apoyo, un punto exacto facilita la llegada y puede aparecer en el mapa público.'
+                : locationPoint?.precision === 'EXACT'
+                  ? 'Los puntos exactos no aparecen en el mapa público general.'
+                  : 'Usa una ubicación aproximada cuando publicar el punto exacto pueda poner a alguien en riesgo.'
           }
         />
       </FieldSet>

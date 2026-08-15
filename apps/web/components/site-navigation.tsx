@@ -3,7 +3,17 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, FileText, LogOut, Menu, Plus, Search, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  FileText,
+  List,
+  LogOut,
+  Map,
+  Menu,
+  Plus,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -76,15 +86,28 @@ export function SiteNavigation({ signedIn, user }: { signedIn: boolean; user?: N
   return (
     <div className="ml-auto flex items-center gap-2">
       <nav className="hidden items-center gap-1 md:flex" aria-label="Navegación principal">
-        <Button
-          variant="ghost"
-          className={cn(pathname === '/buscar' && 'bg-muted text-foreground')}
-          render={
-            <Link href="/buscar" aria-current={pathname === '/buscar' ? 'page' : undefined} />
-          }
-        >
-          Explorar
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                className={cn(
+                  (pathname === '/buscar' || pathname === '/mapa') && 'bg-muted text-foreground',
+                )}
+              />
+            }
+          >
+            Explorar
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuItem render={<Link href="/buscar" />}>
+              <List /> Publicaciones
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/mapa" />}>
+              <Map /> Mapa comunitario
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {!signedIn && (
           <Button variant="ghost" render={<Link href="/ingresar" />}>
             Ingresar
@@ -199,6 +222,20 @@ export function SiteNavigation({ signedIn, user }: { signedIn: boolean; user?: N
                 }
               >
                 Explorar publicaciones
+              </SheetClose>
+              <SheetClose
+                render={
+                  <Link
+                    href="/mapa"
+                    aria-current={pathname === '/mapa' ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+                      pathname === '/mapa' && 'bg-muted',
+                    )}
+                  />
+                }
+              >
+                Mapa comunitario
               </SheetClose>
               <SheetClose
                 render={

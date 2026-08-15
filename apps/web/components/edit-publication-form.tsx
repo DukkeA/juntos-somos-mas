@@ -129,9 +129,11 @@ export function EditPublicationForm({ id }: { id: string }) {
           onChange={setLocationPoint}
           defaultGoogleMapsUrl={item.googleMapsUrl ?? ''}
           privacyMessage={
-            selectedLocationPoint?.precision === 'EXACT'
-              ? 'Los puntos exactos no aparecen en el mapa público general.'
-              : 'Prefiere una referencia aproximada si el punto exacto puede poner a alguien en riesgo.'
+            item.kind === 'RESOURCE'
+              ? 'En lugares de apoyo, un punto exacto facilita la llegada y puede aparecer en el mapa público.'
+              : selectedLocationPoint?.precision === 'EXACT'
+                ? 'Los puntos exactos no aparecen en el mapa público general.'
+                : 'Prefiere una referencia aproximada si el punto exacto puede poner a alguien en riesgo.'
           }
         />
       </FieldGroup>

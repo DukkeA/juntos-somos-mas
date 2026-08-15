@@ -14,6 +14,7 @@ export function SensitiveImage({
   imageClassName,
   loading = 'lazy',
   sizes = '(max-width: 768px) 100vw, 50vw',
+  compact = false,
 }: {
   src: string;
   alt: string;
@@ -22,6 +23,7 @@ export function SensitiveImage({
   imageClassName?: string;
   loading?: 'eager' | 'lazy';
   sizes?: string;
+  compact?: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
   const concealed = isSensitive && !revealed;
@@ -42,17 +44,29 @@ export function SensitiveImage({
         )}
       />
       {concealed && (
-        <div className="absolute inset-0 grid place-content-center bg-foreground/45 p-4 text-center text-background backdrop-blur-sm">
-          <ShieldAlert className="mx-auto size-6" aria-hidden="true" />
-          <p className="mt-2 text-sm font-semibold">Contenido sensible</p>
+        <div
+          className={cn(
+            'absolute inset-0 grid place-content-center bg-foreground/45 text-center text-background backdrop-blur-sm',
+            compact ? 'p-1' : 'p-4',
+          )}
+        >
+          <ShieldAlert
+            className={cn('mx-auto', compact ? 'size-5' : 'size-6')}
+            aria-hidden="true"
+          />
+          <p className={cn('font-semibold', compact ? 'sr-only' : 'mt-2 text-sm')}>
+            Contenido sensible
+          </p>
           <Button
             type="button"
-            size="sm"
+            size={compact ? 'icon-sm' : 'sm'}
             variant="secondary"
-            className="mt-3"
+            className={compact ? 'mt-1' : 'mt-3'}
+            aria-label={compact ? 'Mostrar imagen sensible' : undefined}
             onClick={() => setRevealed(true)}
           >
-            <Eye /> Mostrar imagen
+            <Eye />
+            {!compact && 'Mostrar imagen'}
           </Button>
         </div>
       )}
@@ -61,10 +75,12 @@ export function SensitiveImage({
           type="button"
           size="sm"
           variant="secondary"
-          className="absolute right-3 bottom-3 shadow-sm"
+          className={cn('absolute shadow-sm', compact ? 'right-1 bottom-1' : 'right-3 bottom-3')}
+          aria-label={compact ? 'Ocultar imagen sensible' : undefined}
           onClick={() => setRevealed(false)}
         >
-          <EyeOff /> Ocultar
+          <EyeOff />
+          {!compact && 'Ocultar'}
         </Button>
       )}
     </div>
