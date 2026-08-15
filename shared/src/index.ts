@@ -27,6 +27,16 @@ export const resourceTypes = [
   "OTHER",
 ] as const;
 export const locationVisibilities = ["PUBLIC", "AUTHENTICATED"] as const;
+export const locationSources = [
+  "GOOGLE_LINK",
+  "MANUAL_PIN",
+  "MUNICIPALITY_CENTROID",
+] as const;
+export const locationPrecisions = [
+  "EXACT",
+  "APPROXIMATE",
+  "MUNICIPALITY",
+] as const;
 export const communitySignals = ["CURRENT", "OUTDATED"] as const;
 export const reportReasons = [
   "SPAM",
@@ -47,6 +57,8 @@ export const aidDirectionSchema = z.enum(aidDirections);
 export const aidCategorySchema = z.enum(aidCategories);
 export const resourceTypeSchema = z.enum(resourceTypes);
 export const locationVisibilitySchema = z.enum(locationVisibilities);
+export const locationSourceSchema = z.enum(locationSources);
+export const locationPrecisionSchema = z.enum(locationPrecisions);
 export const communitySignalSchema = z.enum(communitySignals);
 export const reportReasonSchema = z.enum(reportReasons);
 export const announcementStatusSchema = z.enum(announcementStatuses);
@@ -79,7 +91,7 @@ export const googleMapsUrlSchema = z
   .optional()
   .or(z.literal(""));
 
-export const locationInputSchema = z.object({
+const locationInputFields = {
   departmentCode: z.string().trim().min(1, "Selecciona un departamento").max(4),
   departmentName: z.string().trim().min(2).max(80),
   municipalityCode: z.string().trim().min(1, "Selecciona un municipio").max(8),
@@ -89,7 +101,46 @@ export const locationInputSchema = z.object({
   directions: z.string().trim().max(400).optional().or(z.literal("")),
   googleMapsUrl: googleMapsUrlSchema,
   visibility: locationVisibilitySchema.default("PUBLIC"),
-});
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  source: locationSourceSchema.optional(),
+  precision: locationPrecisionSchema.optional(),
+};
+
+function validateCoordinatePair(
+  location: {
+    latitude?: number;
+    longitude?: number;
+    source?: (typeof locationSources)[number];
+    precision?: (typeof locationPrecisions)[number];
+  },
+  context: z.RefinementCtx,
+) {
+  const values = [
+    location.latitude,
+    location.longitude,
+    location.source,
+    location.precision,
+  ];
+  const supplied = values.filter((value) => value !== undefined).length;
+  if (supplied !== 0 && supplied !== values.length) {
+    context.addIssue({
+      code: "custom",
+      message: "Confirma el punto, su origen y su precisión",
+      path: ["latitude"],
+    });
+  }
+}
+
+const locationInputObject = z.object(locationInputFields);
+
+export const locationInputSchema = locationInputObject.superRefine(
+  validateCoordinatePair,
+);
+
+const partialLocationInputSchema = locationInputObject
+  .partial()
+  .superRefine(validateCoordinatePair);
 
 const basePublicationInputSchema = z.object({
   title: z.string().trim().min(5, "Escribe un título más descriptivo").max(120),
@@ -161,7 +212,7 @@ export const createPublicationSchema = z.discriminatedUnion("kind", [
 export const updatePublicationSchema = z.object({
   title: z.string().trim().min(5).max(120).optional(),
   summary: z.string().trim().min(10).max(1000).optional(),
-  location: locationInputSchema.partial().optional(),
+  location: partialLocationInputSchema.optional(),
   contactName: z.string().trim().min(2).max(100).optional(),
   contactPhone: z.string().trim().max(24).optional(),
   contactAllowsWhatsapp: z.boolean().optional(),
@@ -181,6 +232,38 @@ export const publicationFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
+
+export const mapPublicationFiltersSchema = z
+  .object({
+    minLatitude: z.coerce.number().min(-90).max(90),
+    minLongitude: z.coerce.number().min(-180).max(180),
+    maxLatitude: z.coerce.number().min(-90).max(90),
+    maxLongitude: z.coerce.number().min(-180).max(180),
+    kind: publicationKindSchema.optional(),
+    subjectType: subjectTypeSchema.optional(),
+    caseType: caseTypeSchema.optional(),
+    aidDirection: aidDirectionSchema.optional(),
+    aidCategory: aidCategorySchema.optional(),
+    resourceType: resourceTypeSchema.optional(),
+    departmentCode: z.string().max(4).optional(),
+    municipalityCode: z.string().max(8).optional(),
+  })
+  .superRefine((bounds, context) => {
+    if (bounds.minLatitude >= bounds.maxLatitude) {
+      context.addIssue({
+        code: "custom",
+        message: "El límite norte debe ser mayor al límite sur",
+        path: ["maxLatitude"],
+      });
+    }
+    if (bounds.minLongitude >= bounds.maxLongitude) {
+      context.addIssue({
+        code: "custom",
+        message: "El límite oriental debe ser mayor al límite occidental",
+        path: ["maxLongitude"],
+      });
+    }
+  });
 
 export const communityNoteInputSchema = z.object({
   body: z
@@ -243,6 +326,7 @@ export const updateAnnouncementSchema = z.object({
 export type CreatePublicationInput = z.infer<typeof createPublicationSchema>;
 export type UpdatePublicationInput = z.infer<typeof updatePublicationSchema>;
 export type PublicationFilters = z.infer<typeof publicationFiltersSchema>;
+export type MapPublicationFilters = z.infer<typeof mapPublicationFiltersSchema>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
 export type CommunitySignalInput = z.infer<typeof communitySignalInputSchema>;
 export type CommunityNoteInput = z.infer<typeof communityNoteInputSchema>;
@@ -280,6 +364,10 @@ export interface PublicationSummary {
   address?: string | null;
   googleMapsUrl?: string | null;
   locationVisibility: (typeof locationVisibilities)[number];
+  latitude?: number | null;
+  longitude?: number | null;
+  locationSource?: (typeof locationSources)[number] | null;
+  locationPrecision?: (typeof locationPrecisions)[number] | null;
   updatedAt: string;
   lastActivityAt: string;
   possibleOutdated: boolean;
@@ -324,6 +412,36 @@ export interface PublicationDetail extends PublicationSummary {
     isSensitive: boolean;
     position: number;
   }>;
+}
+
+export interface MapPublication {
+  id: string;
+  kind: (typeof publicationKinds)[number];
+  title: string;
+  municipalityName: string;
+  departmentName: string;
+  latitude: number;
+  longitude: number;
+  locationPrecision: (typeof locationPrecisions)[number];
+  updatedAt: string;
+  possibleOutdated: boolean;
+  signalCounts: { current: number; outdated: number };
+  coverImage?: {
+    url: string;
+    altText: string;
+    isSensitive: boolean;
+  } | null;
+  case?: {
+    subjectType: (typeof subjectTypes)[number];
+    caseType: (typeof caseTypes)[number];
+  } | null;
+  aid?: {
+    direction: (typeof aidDirections)[number];
+    category: (typeof aidCategories)[number];
+  } | null;
+  resource?: {
+    resourceType: (typeof resourceTypes)[number];
+  } | null;
 }
 
 export interface AnnouncementSummary {

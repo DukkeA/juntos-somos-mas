@@ -48,6 +48,22 @@ enum LocationVisibility {
   @@schema("app")
 }
 
+enum LocationSource {
+  GOOGLE_LINK
+  MANUAL_PIN
+  MUNICIPALITY_CENTROID
+
+  @@schema("app")
+}
+
+enum LocationPrecision {
+  EXACT
+  APPROXIMATE
+  MUNICIPALITY
+
+  @@schema("app")
+}
+
 enum SubjectType {
   PERSON
   PET
@@ -174,6 +190,10 @@ model Publication {
   directions             String?              @db.VarChar(400)
   googleMapsUrl          String?              @db.VarChar(500)
   locationVisibility     LocationVisibility   @default(PUBLIC)
+  latitude               Decimal?             @db.Decimal(9, 6)
+  longitude              Decimal?             @db.Decimal(9, 6)
+  locationSource         LocationSource?
+  locationPrecision      LocationPrecision?
   canonicalPublicationId String?              @db.Uuid
   expiresAt              DateTime?            @db.Timestamptz(3)
   createdAt              DateTime             @default(now()) @db.Timestamptz(3)
@@ -196,6 +216,7 @@ model Publication {
 
   @@index([kind, lifecycle, moderationState, lastActivityAt(sort: Desc)])
   @@index([departmentCode, municipalityCode, kind, lifecycle])
+  @@index([latitude, longitude, kind, lifecycle])
   @@index([authorId, createdAt(sort: Desc)])
   @@index([canonicalPublicationId])
   @@index([expiresAt])
