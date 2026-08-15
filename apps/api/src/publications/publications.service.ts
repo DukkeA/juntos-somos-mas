@@ -11,6 +11,7 @@ import type {
   CommunityNoteInput,
   CommunitySignalInput,
   CreatePublicationInput,
+  MapPublicationFilters,
   PublicationFilters,
   UpdatePublicationInput,
 } from '@juntos/shared';
@@ -137,6 +138,143 @@ export class PublicationsService {
     return this.serialize(record, authenticated);
   }
 
+  async map(filters: MapPublicationFilters) {
+    const cutoff = new Date(Date.now() - DAY_MS);
+    const where: Prisma.PublicationWhereInput = {
+      deletedAt: null,
+      moderationState: 'VISIBLE',
+      lifecycle: 'ACTIVE',
+      locationVisibility: 'PUBLIC',
+      latitude: {
+        not: null,
+        gte: filters.minLatitude,
+        lte: filters.maxLatitude,
+      },
+      longitude: {
+        not: null,
+        gte: filters.minLongitude,
+        lte: filters.maxLongitude,
+      },
+      ...(filters.kind ? { kind: filters.kind } : {}),
+      ...(filters.departmentCode
+        ? { departmentCode: filters.departmentCode }
+        : {}),
+      ...(filters.municipalityCode
+        ? { municipalityCode: filters.municipalityCode }
+        : {}),
+      ...(filters.subjectType || filters.caseType
+        ? {
+            caseReport: {
+              is: {
+                ...(filters.subjectType
+                  ? { subjectType: filters.subjectType }
+                  : {}),
+                ...(filters.caseType ? { caseType: filters.caseType } : {}),
+              },
+            },
+          }
+        : {}),
+      ...(filters.aidDirection || filters.aidCategory
+        ? {
+            aidPost: {
+              is: {
+                ...(filters.aidDirection
+                  ? { direction: filters.aidDirection }
+                  : {}),
+                ...(filters.aidCategory
+                  ? { category: filters.aidCategory }
+                  : {}),
+              },
+            },
+          }
+        : {}),
+      ...(filters.resourceType
+        ? { resourcePlace: { is: { resourceType: filters.resourceType } } }
+        : {}),
+      AND: [
+        {
+          OR: [
+            { kind: { not: 'AID' } },
+            { expiresAt: null },
+            { expiresAt: { gt: new Date() } },
+          ],
+        },
+      ],
+    };
+    const records = await this.prisma.db.publication.findMany({
+      where,
+      select: {
+        id: true,
+        kind: true,
+        title: true,
+        municipalityName: true,
+        departmentName: true,
+        latitude: true,
+        longitude: true,
+        locationPrecision: true,
+        updatedAt: true,
+        caseReport: {
+          select: { subjectType: true, caseType: true },
+        },
+        aidPost: {
+          select: { direction: true, category: true },
+        },
+        resourcePlace: {
+          select: { resourceType: true },
+        },
+        signals: {
+          where: { updatedAt: { gte: cutoff } },
+          select: { value: true },
+        },
+        media: {
+          orderBy: { position: 'asc' },
+          take: 1,
+        },
+      },
+      orderBy: { lastActivityAt: 'desc' },
+      take: 300,
+    });
+
+    return Promise.all(
+      records.map(async (record) => {
+        const current =
+          record.kind === 'CASE'
+            ? 0
+            : record.signals.filter((signal) => signal.value === 'CURRENT')
+                .length;
+        const outdated =
+          record.kind === 'CASE'
+            ? 0
+            : record.signals.filter((signal) => signal.value === 'OUTDATED')
+                .length;
+        const cover = record.media[0];
+        return {
+          id: record.id,
+          kind: record.kind,
+          title: record.title,
+          municipalityName: record.municipalityName,
+          departmentName: record.departmentName,
+          latitude: Number(record.latitude),
+          longitude: Number(record.longitude),
+          locationPrecision: record.locationPrecision,
+          updatedAt: record.updatedAt.toISOString(),
+          possibleOutdated: outdated >= 3 && outdated > current,
+          signalCounts: { current, outdated },
+          coverImage: cover
+            ? {
+                url: (await this.storage.signedUrl(cover.storagePath)) ?? '',
+                altText: cover.altText,
+                isSensitive: cover.isSensitive,
+              }
+            : null,
+          case: record.caseReport,
+          aid: record.aidPost,
+          resource: record.resourcePlace,
+        };
+      }),
+    );
+  }
+
   async create(input: CreatePublicationInput, user: AuthUser) {
     const locationVisibility =
       input.kind === 'RESOURCE'
@@ -189,6 +327,10 @@ export class PublicationsService {
         directions: input.location.directions || null,
         googleMapsUrl: input.location.googleMapsUrl || null,
         locationVisibility,
+        latitude: input.location.latitude,
+        longitude: input.location.longitude,
+        locationSource: input.location.source,
+        locationPrecision: input.location.precision,
         expiresAt: input.kind === 'AID' ? new Date(input.aid.expiresAt) : null,
         contact: {
           create: {
@@ -271,6 +413,18 @@ export class PublicationsService {
         : {}),
       ...(location?.googleMapsUrl !== undefined
         ? { googleMapsUrl: location.googleMapsUrl || null }
+        : {}),
+      ...(location?.latitude !== undefined
+        ? { latitude: location.latitude }
+        : {}),
+      ...(location?.longitude !== undefined
+        ? { longitude: location.longitude }
+        : {}),
+      ...(location?.source !== undefined
+        ? { locationSource: location.source }
+        : {}),
+      ...(location?.precision !== undefined
+        ? { locationPrecision: location.precision }
         : {}),
       lastActivityAt: new Date(),
       searchText: normalizeSearch(
@@ -391,6 +545,14 @@ export class PublicationsService {
               address: publication.address,
               directions: publication.directions,
               googleMapsUrl: publication.googleMapsUrl,
+              latitude: publication.latitude
+                ? Number(publication.latitude)
+                : null,
+              longitude: publication.longitude
+                ? Number(publication.longitude)
+                : null,
+              locationSource: publication.locationSource,
+              locationPrecision: publication.locationPrecision,
             }
           : null,
     };
@@ -684,6 +846,14 @@ export class PublicationsService {
       directions: canSeeExactLocation ? record.directions : null,
       googleMapsUrl: canSeeExactLocation ? record.googleMapsUrl : null,
       locationVisibility: record.locationVisibility,
+      latitude:
+        canSeeExactLocation && record.latitude ? Number(record.latitude) : null,
+      longitude:
+        canSeeExactLocation && record.longitude
+          ? Number(record.longitude)
+          : null,
+      locationSource: canSeeExactLocation ? record.locationSource : null,
+      locationPrecision: canSeeExactLocation ? record.locationPrecision : null,
       authorAlias: record.author.publicAlias,
       createdAt: record.createdAt.toISOString(),
       updatedAt: record.updatedAt.toISOString(),

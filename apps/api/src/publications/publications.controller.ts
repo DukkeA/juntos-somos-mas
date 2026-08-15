@@ -20,12 +20,14 @@ import {
   communityNoteInputSchema,
   communitySignalInputSchema,
   createPublicationSchema,
+  mapPublicationFiltersSchema,
   publicationFiltersSchema,
   updatePublicationSchema,
   type AbuseReportInput,
   type CommunityNoteInput,
   type CommunitySignalInput,
   type CreatePublicationInput,
+  type MapPublicationFilters,
   type PublicationFilters,
   type UpdatePublicationInput,
 } from '@juntos/shared';
@@ -53,6 +55,15 @@ export class PublicationsController {
   @Get('me')
   mine(@Req() request: AuthenticatedRequest) {
     return this.publications.myPublications(request.user!);
+  }
+
+  @Public()
+  @Get('map')
+  map(
+    @Query(new ZodValidationPipe(mapPublicationFiltersSchema))
+    filters: MapPublicationFilters,
+  ) {
+    return this.publications.map(filters);
   }
 
   @Public()
